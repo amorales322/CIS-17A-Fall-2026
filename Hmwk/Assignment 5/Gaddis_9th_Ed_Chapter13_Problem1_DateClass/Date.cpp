@@ -1,8 +1,8 @@
 /*
-* File:   main.cpp
+* File: Date.cpp
  * Author: Anthony Morales
  * Created on November 7, 2026, 12:18 AM
- * Purpose:  Date Class Implementation
+ * Purpose: Date Class Implementation
  */
 
 #include <string>
