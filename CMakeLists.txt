@@ -4,4 +4,5 @@ project(CIS_17A_Fall_2026)
 set(CMAKE_CXX_STANDARD 26)
 add_compile_definitions(rsize_t=size_t)
 
-add_executable(CIS_17A_Fall_2026 Project/Project1/main.cpp)
+add_executable(CIS_17A_Fall_2026 Project/Project2/main.cpp
+        Project/Project2/Array/Array.cpp)
