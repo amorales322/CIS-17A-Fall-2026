@@ -1,8 +1,8 @@
 /*
- * File:   main.cpp
+ * File: main.cpp
  * Author: Anthony Morales
  * Created on September 6, 2026, 11:09 PM
- * Purpose:  Template
+ * Purpose: Template
  */
 
 // System Libraries
