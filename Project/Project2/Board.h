@@ -28,9 +28,9 @@ struct Board {
     Piece ***board;
 
     Player *white;
-    Coord *wKngPos;
+    Coord wKngPos;
     Player *black;
-    Coord *bKngPos;
+    Coord bKngPos;
 };
 
 /*
@@ -57,6 +57,7 @@ void clrScrn();
  * Move validation functions
  */
 bool isOOB(const Coord *);
+
 bool isOOB(size_t, size_t);
 
 /*
@@ -69,25 +70,24 @@ void dealloc(Piece ***, size_t, size_t);
 /*
  * Input Functions
  */
-Coord *getInpt();
-
 bool getOpt();
 
 
 /*
  * Utility Functions
  */
-Piece *getPce(const Board *, const Coord *);
+Piece *getPce(const Board *, const Coord &);
 
 Piece *getPce(const Board *, size_t, size_t);
 
-void mvePce(Board *, const Coord *, const Coord *);
+void mvePce(Board *, const Coord &, const Coord &);
 
 // Checks the board for a dead position, which means that it is impossible for a check, checkmate, or stalemate to occur
 bool deadPos(const Board *);
 
 // Returns the name of a piece
-const char *getName(const Board *, const Coord *, bool = false);
+const char *getName(const Board *, const Coord &, bool = false);
+
 const char *getName(const Board *, size_t, size_t, bool = false);
 
 #endif

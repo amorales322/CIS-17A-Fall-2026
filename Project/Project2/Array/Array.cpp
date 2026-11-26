@@ -6,7 +6,7 @@
  */
 
 #include "Array.h"
-#include "../Coord.h"
+#include "../Coord/Coord.h"
 
 /*
  * Private Memory Allocators/Deallocators/Copy/Resize
@@ -37,7 +37,7 @@ void Array::dealloc(Coord **array, const size_t s) {
 Coord **Array::copy(const Coord *const *const toCopy, const size_t s) {
     Coord **copyRes = alloc(s);
     for (size_t i{0}; i < s; i++)
-        copyRes[i] = cpyCord(toCopy[i]);
+        copyRes[i] = new Coord(toCopy[i]);
     return copyRes;
 }
 
@@ -99,7 +99,7 @@ Array &Array::operator=(const Array *toAssign) {
 ostream &operator<<(ostream &out, const Array *array) {
     if (!array->empty())
         for (size_t i{0}; i < array->size(); i++)
-            out << toChsNt(array->data[i]) << (i < array->size() - 1 ? " " : "");
+            out << array->data[i] << (i < array->size() - 1 ? " " : "");
     else
         out << "None";
     return out;
@@ -111,7 +111,11 @@ ostream &operator<<(ostream &out, const Array *array) {
 void Array::push_back(const Coord *const coord) {
     if (this->size() >= this->capcity())
         this->resize(this->capcity() + 1);
-    this->data[this->sze++] = cpyCord(coord);
+    this->data[this->sze++] = new Coord{coord};
+}
+
+void Array::push_back(const Coord &coord) {
+    this->push_back(&coord);
 }
 
 void Array::push_back(const Array *const toApp) {
@@ -120,7 +124,7 @@ void Array::push_back(const Array *const toApp) {
         if (this->capcity() < fnlSize)
             resize(fnlSize);
         for (size_t i{this->size()}; i < fnlSize; i++)
-            this->data[i] = cpyCord(toApp->data[i - this->size()]);
+            this->data[i] = new Coord{toApp->data[i - this->size()]};
         this->sze = fnlSize;
     }
 }
@@ -153,10 +157,10 @@ void Array::clear() {
 /*
  * Miscellaneous
  */
-int Array::search(const Coord *const target) const {
+int Array::search(const Coord& target) const {
     if (!this->empty())
         for (size_t i{0}; i < this->sze; i++)
-            if (isEqual(this->data[i], target))
+            if (this->data[i] == target)
                 return i;
 
     return -1;

@@ -8,7 +8,7 @@
 #ifndef ARRAY_H
 #define ARRAY_H
 
-#include "../Coord.h"
+#include "../Coord/Coord.h"
 
 #include <iostream> // Input Output Library
 using namespace std;
@@ -43,17 +43,11 @@ public:
     /*
      * Getters
      */
-    bool empty() const {
-        return this->sze == 0;
-    }
+    bool empty() const { return this->sze == 0; }
 
-    size_t size() const {
-        return this->sze;
-    }
+    size_t size() const { return this->sze; }
 
-    size_t capcity() const {
-        return this->capcty;
-    }
+    size_t capcity() const { return this->capcty; }
 
     /*
      * Operator Overloads
@@ -69,6 +63,8 @@ public:
      */
     void push_back(const Coord *);
 
+    void push_back(const Coord &);
+
     void push_back(const Array *);
 
     void remove(int = -1);
@@ -78,7 +74,7 @@ public:
     /*
      * Miscellaneous
      */
-    int search(const Coord *) const;
+    int search(const Coord &) const;
 
     /*
      * Destructor

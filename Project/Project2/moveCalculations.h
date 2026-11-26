@@ -18,7 +18,7 @@
  * 1. Target mode for each piece type is covered with the other functions
  * 2. A piece cannot interpose between adjacent pieces
  */
-void kingMov(const Board *, bool, const Coord *, Array *, const PlyrClr & = PlyrClr::NONE);
+void kingMov(const Board *, bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
 
 /*
  * These Functions have three modes
@@ -28,16 +28,16 @@ void kingMov(const Board *, bool, const Coord *, Array *, const PlyrClr & = Plyr
  *
  * Returns: Array of all piece positions that can reach the initial location
  */
-void lineMov(const Board *, bool, bool, const Coord *, Array *, const PlyrClr & = PlyrClr::NONE);
+void lineMov(const Board *, bool, bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
 
-void diagMov(const Board *, bool, bool, const Coord *, Array *, const PlyrClr & = PlyrClr::NONE);
+void diagMov(const Board *, bool, bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
 
-void knitMov(const Board *, bool, bool, const Coord *, Array *, const PlyrClr & = PlyrClr::NONE);
+void knitMov(const Board *, bool, bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
 
-void pawnMov(const Board *, bool, bool, const Coord *, Array *, const PlyrClr & = PlyrClr::NONE);
+void pawnMov(const Board *, bool, bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
 
 // Target & Interpose modes not needed, castling only applies to the king
-void castle(const Board *, const Coord *, Array *);
+void castle(const Board *, const Coord &, Array *);
 
 /*
  * Walks the path between the king piece and the checking piece, checks if any piece can interpose between the two pieces, and saves the location(s) of the pieces
@@ -49,7 +49,7 @@ void castle(const Board *, const Coord *, Array *);
  *
  * Returns: false if there is no straight line path between the king piece and the enemy piece
  */
-bool pceIntr(const Board *board, const Coord *kingPos, const Coord *enmyPos, Array *canIPos, Array *iposWhr, const PlyrClr &);
+bool pceIntr(const Board *board, const Coord &kingPos, const Coord &enmyPos, Array *canIPos, Array *iposWhr, const PlyrClr &);
 
 
 /*
@@ -61,22 +61,23 @@ bool pceIntr(const Board *board, const Coord *kingPos, const Coord *enmyPos, Arr
  * Returns: If the specified space is safe & array of pieces that can reach the target location
  */
 
-bool sfeSpce(const Board *, const Coord *, bool, Array *, const PlyrClr &);
+bool sfeSpce(const Board *, const Coord &, bool, Array *, const PlyrClr &);
 
 /*
  * Determines if the specified space is safe.
  *
  * Returns: If the specified space is safe
  */
-bool sfeSpce(const Board *, const Coord *, const PlyrClr &);
+bool sfeSpce(const Board *, const Coord &, const PlyrClr &);
 
 /*
  * Determines which spaces are safe for a king to move to and the location(s) of piece(s) that are putting the king in check
  *
  * Returns: Array of safe spaces a king can move to, or an empty array if none exist
  */
-Array *sfeMves(const Board *, const Coord *, Array *);
-Array *sfeMves(const Board *, const Coord *);
+Array *sfeMves(const Board *, const Coord &, Array *);
+
+Array *sfeMves(const Board *, const Coord &);
 
 bool stlmte(const Board *, const PlyrClr &);
 
@@ -85,25 +86,25 @@ bool stlmte(const Board *, const PlyrClr &);
  *
  * Returns: Empty array if there is no straight line path between the two points, or an array of all points along the path.
  */
-Array *calcPth(const Board *, const Coord *, const Coord *, bool = false);
+Array *calcPth(const Board *, const Coord &, const Coord &, bool = false);
 
-Coord *walkPth(const Board *, const Coord *, char, char);
+Coord walkPth(const Board *, const Coord &, char, char);
 
 
 /*
  * Determines if the direct path between two points is a straight line and if there is no obstructions along the path
  */
-bool unObPth(const Board *, const Coord *, const Coord *);
+bool unObPth(const Board *, const Coord &, const Coord &);
 
 /*
  * Checks a specific move against an array of valid positions to move to.
  */
-bool vldMove(const Coord *, const Array *);
+bool vldMove(const Coord &, const Array *);
 
 /*
  * Checks if a piece can move to a new position.
  */
-bool vldPcMv(const Board *, const Piece *, const Coord *);
+bool vldPcMv(const Board *, const Piece *, const Coord &);
 
 /*
  * Check used for target mode.
