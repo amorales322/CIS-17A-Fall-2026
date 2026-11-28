@@ -35,9 +35,7 @@ public:
      * Constructors
      */
     Array();
-
     Array(size_t);
-
     Array(const Array *);
 
     /*
@@ -62,9 +60,7 @@ public:
      * Array Modifiers
      */
     void push_back(const Coord *);
-
     void push_back(const Coord &);
-
     void push_back(const Array *);
 
     void remove(int = -1);

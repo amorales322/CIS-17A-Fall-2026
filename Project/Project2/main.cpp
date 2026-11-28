@@ -17,11 +17,11 @@ using namespace std;
 // Contains Function Prototypes
 #include "Array/Array.h"
 #include "ASCII.h"
-#include "Board.h"
+#include "Board/Board.h"
 #include "Coord/Coord.h"
 #include "fileUtil.h"
 #include "moveCalculations.h"
-#include "Piece.h"
+#include "Piece/Piece.h"
 #include "PieceID.h"
 #include "Player.h"
 #include "PlyrClr.h"
@@ -71,7 +71,9 @@ int main(int argc, char **argv) {
         flePth1 = getFPth();
         opnFile(gameDta, flePth1, true);
     }
-    Board *board{newBord(gameDta, inpt)};
+    Board *board{};
+    if (inpt)
+        gameDta >> board;
 
     cout << "Would you like to load player save data for player 1 from a file?: ";
     inpt = getOpt();
@@ -129,40 +131,40 @@ int main(int argc, char **argv) {
          */
         do {
             drawBrd(board);
-            board->deadPos = deadPos(board);
-            if (!board->deadPos) {
-                if (board->check == board->whoTurn) {
-                    if (board->check == PlyrClr::WHITE)
+            board->chkDPos();
+            if (!board->isDedPs()) {
+                if (board->whoChk() == board->whosTrn()) {
+                    if (board->whoChk() == PlyrClr::WHITE)
                         vldMves = sfeMves(board, board->wKngPos, whoChk);
                     else
                         vldMves = sfeMves(board, board->bKngPos, whoChk);
 
                     // If no safe spaces remain after this elimination process ends, the game ends
                     if (vldMves->empty())
-                        board->chkmte = board->whoTurn;
-                    else if (board->whoTurn == PlyrClr::WHITE)
+                        board->setCkmt(board->whosTrn());
+                    else if (board->whosTrn() == PlyrClr::WHITE)
                         canMove->push_back(board->wKngPos);
                     else
                         canMove->push_back(board->bKngPos);
 
                     // If the king is just in check and not in checkmate
-                    if (board->chkmte == PlyrClr::NONE) {
+                    if (board->whoCkmt() == PlyrClr::NONE) {
                         /*
                          * Two scenarios can occur
                          * 1. If the king is in check by one piece, then a piece can potentially interpose between the king and the enemy piece, and we calculate this
                          * 2. If the king is in check by multiple pieces, then no piece cannot interpose between the multiple pieces and the king, and we just skip to the player input
                          */
                         if (whoChk->size() == 1) {
-                            if (board->whoTurn == PlyrClr::WHITE)
-                                pceIntr(board, board->wKngPos, (*whoChk)[0], canIPos, iPosePs, board->whoTurn);
+                            if (board->whosTrn() == PlyrClr::WHITE)
+                                pceIntr(board, board->wKngPos, (*whoChk)[0], canIPos, iPosePs, board->whosTrn());
                             else
-                                pceIntr(board, board->bKngPos, (*whoChk)[0], canIPos, iPosePs, board->whoTurn);
+                                pceIntr(board, board->bKngPos, (*whoChk)[0], canIPos, iPosePs, board->whosTrn());
                             if (!canIPos->empty())
                                 canMove->push_back(canIPos);
                         }
 
                         // Get Piece to Move
-                        cout << (board->whoTurn == PlyrClr::WHITE ? board->white->name : board->black->name) <<
+                        cout << (board->whosTrn() == PlyrClr::WHITE ? board->white->name : board->black->name) <<
                                 ", your king is in check! Enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
                         cin >> tgtPce;
                         while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && !vldMove(tgtPce, canMove)) {
@@ -173,41 +175,42 @@ int main(int argc, char **argv) {
                             /*
                              * Get where to move piece
                              */
-                            cout << "Where would you like to move your " << getName(board, tgtPce) << " to: ";
+                            cout << "Where would you like to move your " << board->getName(tgtPce) << " to: ";
                             cin >> whereTo;
                             // If king is selected
                             if (canMove->search(tgtPce) == 0) {
                                 while (!vldMove(whereTo, vldMves)) {
-                                    cout << "Cannot move your " << getName(board, tgtPce) << " here, enter new spot to move your " << getName(board, tgtPce) << " to: ";
+                                    cout << "Cannot move your " << board->getName(tgtPce) << " here, enter new spot to move your " << board->getName(tgtPce) << " to: ";
                                     cin >> whereTo;
                                 }
                             } else {
                                 // While the target location is not the valid location the interposing piece can move to
                                 while (whereTo != (*iPosePs)[canIPos->search(tgtPce)]) {
-                                    cout << "Cannot move your " << getName(board, tgtPce) << " here, enter new spot to move your " << getName(board, tgtPce) << " to: ";
+                                    cout << "Cannot move your " << board->getName(tgtPce) << " here, enter new spot to move your " << board->getName(tgtPce) << " to: ";
                                     cin >> whereTo;
                                 }
                             }
                         } else {
                             if (tgtPce == Coord{-1, -1})
-                                board->surndr = board->whoTurn;
+                                board->setSurr(board->whosTrn());
                             else if (tgtPce == Coord{-2, -2})
-                                board->exitGme = board->whoTurn;
+                                board->setExit(board->whosTrn());
                         }
                     }
                 } else {
-                    board->stlemte = stlmte(board, board->whoTurn);
-                    if (!board->stlemte) {
-                        cout << (board->whoTurn == PlyrClr::WHITE ? board->white->name : board->black->name) <<
+                    board->setStlm(stlmte(board, board->whosTrn()));
+                    if (!board->isStlm()) {
+                        cout << (board->whosTrn() == PlyrClr::WHITE ? board->white->name : board->black->name) <<
                                 ", enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
                         do {
                             cin >> tgtPce;
-                            while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && (getPce(board, tgtPce)->empty || getPce(board, tgtPce)->pceClr != board->whoTurn)) {
+                            while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && (
+                                       board->getPce(tgtPce)->isEmpty() || board->getPce(tgtPce)->whosPce() != board->whosTrn())) {
                                 cout << "Invalid selection, enter a new piece that you would like to move: ";
                                 cin >> tgtPce;
                             }
                             if (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2}) {
-                                switch (getPce(board, tgtPce)->pieceID) {
+                                switch (board->getPce(tgtPce)->pceType()) {
                                     case PieceID::KING:
                                         vldMves = sfeMves(board, tgtPce);
                                         break;
@@ -232,47 +235,47 @@ int main(int argc, char **argv) {
                                     cout << "This piece cannot move anywhere at the moment, enter a new piece you would like to move: ";
                             } else {
                                 if (tgtPce == Coord{-1, -1})
-                                    board->surndr = board->whoTurn;
+                                    board->setSurr(board->whosTrn());
                                 else if (tgtPce == Coord{-2, -2})
-                                    board->exitGme = board->whoTurn;
+                                    board->setExit(board->whosTrn());
                             }
-                        } while (vldMves->empty() && board->surndr == PlyrClr::NONE && board->exitGme == PlyrClr::NONE);
+                        } while (vldMves->empty() && board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE);
 
-                        if (board->surndr == PlyrClr::NONE && board->exitGme == PlyrClr::NONE) {
-                            cout << "Where would you like to move your " << getName(board, tgtPce) << " to (Can move to: " << vldMves << "): ";
+                        if (board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE) {
+                            cout << "Where would you like to move your " << board->getName(tgtPce) << " to (Can move to: " << vldMves << "): ";
                             cin >> whereTo;
                             while (!vldMove(whereTo, vldMves)) {
-                                cout << "Cannot move your " << getName(board, tgtPce) << " here, enter new spot to move your " << getName(board, tgtPce) << " to: ";
+                                cout << "Cannot move your " << board->getName(tgtPce) << " here, enter new spot to move your " << board->getName(tgtPce) << " to: ";
                                 cin >> whereTo;
                             }
                         }
                     }
                 }
 
-                if (board->chkmte == PlyrClr::NONE && !board->stlemte && board->surndr == PlyrClr::NONE && board->exitGme == PlyrClr::NONE) {
-                    getPce(board, tgtPce)->fstMove = false;
-                    if (getPce(board, tgtPce)->pieceID == PieceID::KING) {
-                        if (board->whoTurn == PlyrClr::WHITE)
+                if (board->whoCkmt() == PlyrClr::NONE && !board->isStlm() && board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE) {
+                    board->getPce(tgtPce)->fstMove = false;
+                    if (board->getPce(tgtPce)->pceType() == PieceID::KING) {
+                        if (board->whosTrn() == PlyrClr::WHITE)
                             board->wKngPos = whereTo;
                         else
                             board->bKngPos = whereTo;
                     }
-                    if (getPce(board, tgtPce)->pieceID == PieceID::PAWN && (whereTo.getRow() == 1 || whereTo.getRow() == 8))
-                        pmtePce(getPce(board, tgtPce));
-                    mvePce(board, tgtPce, whereTo);
+                    if (board->getPce(tgtPce)->pceType() == PieceID::PAWN && (whereTo.row() == 1 || whereTo.row() == 8))
+                        board->getPce(tgtPce)->pmtePce();
+                    board->mvePce(tgtPce, whereTo);
 
-                    if (board->whoTurn == PlyrClr::WHITE) {
+                    if (board->whosTrn() == PlyrClr::WHITE) {
                         if (!sfeSpce(board, board->bKngPos, PlyrClr::BLACK))
-                            board->check = PlyrClr::BLACK;
+                            board->setChk(PlyrClr::BLACK);
                         else
-                            board->check = PlyrClr::NONE;
+                            board->setChk(PlyrClr::NONE);
                     } else {
                         if (!sfeSpce(board, board->wKngPos, PlyrClr::WHITE))
-                            board->check = PlyrClr::WHITE;
+                            board->setChk(PlyrClr::WHITE);
                         else
-                            board->check = PlyrClr::NONE;
+                            board->setChk(PlyrClr::NONE);
                     }
-                    board->whoTurn = board->whoTurn == PlyrClr::WHITE ? PlyrClr::BLACK : PlyrClr::WHITE;
+                    board->setTrn(board->whosTrn() == PlyrClr::WHITE ? PlyrClr::BLACK : PlyrClr::WHITE);
                 }
             }
             clrScrn();
@@ -281,18 +284,18 @@ int main(int argc, char **argv) {
             whoChk->clear();
             canIPos->clear();
             iPosePs->clear();
-        } while (board->chkmte == PlyrClr::NONE && !board->stlemte && !board->deadPos && board->surndr == PlyrClr::NONE && board->exitGme == PlyrClr::NONE);
+        } while (board->whoCkmt() == PlyrClr::NONE && !board->isStlm() && !board->isDedPs() && board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE);
 
         /*
          * Game Ending
          */
-        if (board->chkmte != PlyrClr::NONE || board->surndr != PlyrClr::NONE) {
-            if (board->chkmte != PlyrClr::NONE)
-                cout << "Game over, " << (board->chkmte == PlyrClr::WHITE ? board->black->name : board->white->name) << " wins!.\n";
-            if (board->surndr != PlyrClr::NONE)
-                cout << (board->surndr == PlyrClr::WHITE ? board->white->name : board->black->name) << " has chosen to surrender, " << (board->surndr == PlyrClr::WHITE
+        if (board->whoCkmt() != PlyrClr::NONE || board->whoSurr() != PlyrClr::NONE) {
+            if (board->whoCkmt() != PlyrClr::NONE)
+                cout << "Game over, " << (board->whoCkmt() == PlyrClr::WHITE ? board->black->name : board->white->name) << " wins!.\n";
+            if (board->whoSurr() != PlyrClr::NONE)
+                cout << (board->whoSurr() == PlyrClr::WHITE ? board->white->name : board->black->name) << " has chosen to surrender, " << (board->whoSurr() == PlyrClr::WHITE
                     ? board->black->name : board->white->name) << " wins!.\n";
-            if (board->chkmte == PlyrClr::WHITE || board->surndr == PlyrClr::WHITE) {
+            if (board->whoCkmt() == PlyrClr::WHITE || board->whoSurr() == PlyrClr::WHITE) {
                 board->white->nLoss++;
                 board->black->nWins++;
             } else {
@@ -300,27 +303,27 @@ int main(int argc, char **argv) {
                 board->black->nLoss++;
             }
         }
-        if (board->stlemte)
+        if (board->isStlm())
             cout << "Stalemate detected, game over.\n";
-        if (board->deadPos)
+        if (board->isDedPs())
             cout << "Dead position detected, game over.\n";
-        switch (board->exitGme) {
+        switch (board->whoExit()) {
             case PlyrClr::NONE:
                 cout << "Would you like to start a new game (Y) or save & quit (N)?: ";
                 inpt = getOpt();
-                rstBrd(board);
+                board->rstBrd();
                 break;
             case PlyrClr::WHITE:
                 cout << board->white->name << " has requested to end the game, would you like to end the game " << board->black->name << " (Y or N)?: ";
                 inpt = !getOpt();
                 if (inpt)
-                    board->exitGme = PlyrClr::NONE;
+                    board->setExit(PlyrClr::NONE);
                 break;
             case PlyrClr::BLACK:
                 cout << board->black->name << " has requested to end the game, would you like to end the game " << board->white->name << " (Y or N)?: ";
                 inpt = !getOpt();
                 if (inpt)
-                    board->exitGme = PlyrClr::NONE;
+                    board->setExit(PlyrClr::NONE);
                 break;
         }
     } while (inpt);
@@ -332,7 +335,7 @@ int main(int argc, char **argv) {
     cout << "Saving game...\n";
     toFile(gameDta, plyr1, plyr2, board);
 
-    dealloc(board);
+    delete board;
 
     plyr1.close();
     plyr2.close();
@@ -509,160 +512,6 @@ void draw8(const size_t row) {
  * Board.h Functions
  */
 
-Board *newBord(fstream &gmeFile, const bool frmFile) {
-    gmeFile.seekg(0, ios::beg);
-    Board *board = new Board;
-
-    board->whoTurn = PlyrClr::WHITE;
-    board->check = PlyrClr::NONE;
-    board->chkmte = PlyrClr::NONE;
-    board->surndr = PlyrClr::NONE;
-    board->exitGme = PlyrClr::NONE;
-    board->stlemte = false;
-    board->deadPos = false;
-
-    if (frmFile) {
-        read(gmeFile, board->whoTurn);
-        read(gmeFile, board->check);
-        read(gmeFile, board->chkmte);
-        read(gmeFile, board->surndr);
-        read(gmeFile, board->stlemte);
-        read(gmeFile, board->deadPos);
-        board->board = new Piece **[board->VERTSZE];
-        for (size_t row{0}; row < board->VERTSZE; row++) {
-            board->board[row] = new Piece *[board->HORZNSZ];
-            for (size_t col{0}; col < board->HORZNSZ; col++)
-                board->board[row][col] = newPce(gmeFile);
-        }
-
-        gmeFile >> board->wKngPos;
-        gmeFile >> board->bKngPos;
-    } else {
-        alocPce(board);
-        board->wKngPos = new Coord(8, 5);
-        board->bKngPos = new Coord(1, 5);
-    }
-
-    return board;
-}
-
-void toFile(fstream &gmeFile, fstream &plyr1, fstream &plyr2, const Board *const board) {
-    // Save Player Data
-    toFile(plyr1, board->white);
-    toFile(plyr2, board->black);
-
-    // Save Game Data
-    gmeFile.seekp(0, ios::beg);
-    write(gmeFile, board->whoTurn);
-    write(gmeFile, board->check);
-    write(gmeFile, board->chkmte);
-    write(gmeFile, board->surndr);
-    write(gmeFile, board->stlemte);
-    write(gmeFile, board->deadPos);
-
-    for (size_t row{0}; row < board->VERTSZE; row++)
-        for (size_t col{0}; col < board->HORZNSZ; col++)
-            toFile(gmeFile, board->board[row][col]);
-
-    gmeFile << board->wKngPos;
-    gmeFile << board->bKngPos;
-}
-
-void rstBrd(Board *const board) {
-    dealloc(board->board, board->VERTSZE, board->HORZNSZ);
-
-    alocPce(board);
-    board->wKngPos = new Coord(8, 5);
-    board->bKngPos = new Coord(1, 5);
-
-    board->whoTurn = PlyrClr::WHITE;
-    board->check = PlyrClr::NONE;
-    board->chkmte = PlyrClr::NONE;
-    board->surndr = PlyrClr::NONE;
-    board->exitGme = PlyrClr::NONE;
-    board->stlemte = false;
-    board->deadPos = false;
-}
-
-void alocPce(Board *const board) {
-    board->board = new Piece **[board->VERTSZE];
-
-    // Piece Initialization
-    for (size_t row{0}; row < board->VERTSZE; row++) {
-        board->board[row] = new Piece *[board->HORZNSZ];
-        for (size_t col{0}; col < board->HORZNSZ; col++)
-            board->board[row][col] = nullptr;
-    }
-
-    /*
-     *  Pawn Initialization
-     */
-    for (size_t col{1}; col < 9; col++) {
-        board->board[2][col] = newPce(PlyrClr::BLACK, PieceID::PAWN);
-        board->board[7][col] = newPce(PlyrClr::WHITE, PieceID::PAWN);
-    }
-
-    /*
-    *  King Initialization
-    */
-    board->board[1][5] = newPce(PlyrClr::BLACK, PieceID::KING);
-    board->board[8][5] = newPce(PlyrClr::WHITE, PieceID::KING);
-
-    /*
-    *  Queen Initialization
-    */
-    board->board[1][4] = newPce(PlyrClr::BLACK, PieceID::QUEEN);
-    board->board[8][4] = newPce(PlyrClr::WHITE, PieceID::QUEEN);
-
-    /*
-    *  Rook Initialization
-    */
-    board->board[1][1] = newPce(PlyrClr::BLACK, PieceID::ROOK);
-    board->board[1][8] = newPce(PlyrClr::BLACK, PieceID::ROOK);
-
-    board->board[8][1] = newPce(PlyrClr::WHITE, PieceID::ROOK);
-    board->board[8][8] = newPce(PlyrClr::WHITE, PieceID::ROOK);
-
-    /*
-    *  Bishop Initialization
-    */
-    board->board[1][3] = newPce(PlyrClr::BLACK, PieceID::BISHOP);
-    board->board[1][6] = newPce(PlyrClr::BLACK, PieceID::BISHOP);
-
-    board->board[8][3] = newPce(PlyrClr::WHITE, PieceID::BISHOP);
-    board->board[8][6] = newPce(PlyrClr::WHITE, PieceID::BISHOP);
-
-
-    /*
-    *  Knight Initialization
-    */
-    board->board[1][2] = newPce(PlyrClr::BLACK, PieceID::KNIGHT);
-    board->board[1][7] = newPce(PlyrClr::BLACK, PieceID::KNIGHT);
-
-    board->board[8][2] = newPce(PlyrClr::WHITE, PieceID::KNIGHT);
-    board->board[8][7] = newPce(PlyrClr::WHITE, PieceID::KNIGHT);
-
-    // Allocate remaining if empty
-    for (size_t row{0}; row < board->VERTSZE; row++) {
-        for (size_t col{0}; col < board->HORZNSZ; col++)
-            if (board->board[row][col] == nullptr)
-                board->board[row][col] = newPce();
-    }
-}
-
-bool deadPos(const Board *const board) {
-    // Condition 1: Checks if only kings, bishops and knights remain
-    for (size_t row{1}; row < board->VERTSZE - 1; row++) {
-        for (size_t col{1}; col < board->HORZNSZ - 1; col++) {
-            Piece *curPce{getPce(board, row, col)};
-            if (curPce->pieceID != PieceID::KING && curPce->pieceID != PieceID::BISHOP && curPce->pieceID != PieceID::KNIGHT)
-                return false;
-        }
-    }
-
-    return true;
-}
-
 void drawBrd(const Board *const board) {
     Piece *curPce;
     bool lghtCel;
@@ -670,7 +519,7 @@ void drawBrd(const Board *const board) {
     // Draw Board Numbers
     cout << "\n\n" << board->black->name << "\n\n";
     for (size_t cellRow{3}; cellRow < 9; cellRow++) {
-        for (size_t col{0}; col < board->HORZNSZ - 1; col++) {
+        for (size_t col{0}; col < board->getHrSz() - 1; col++) {
             switch (col) {
                 case 1:
                     drawA(cellRow);
@@ -703,14 +552,14 @@ void drawBrd(const Board *const board) {
         cout << '\n';
     }
 
-    for (size_t row{1}; row < board->VERTSZE - 1; row++) {
+    for (size_t row{1}; row < board->getVtSz() - 1; row++) {
         // Draw top of cell
         cout << getBlnk(24, false);
-        for (size_t col{1}; col < board->HORZNSZ - 1; col++)
+        for (size_t col{1}; col < board->getHrSz() - 1; col++)
             cout << '+' << string(23, '-');
         cout << "+\n";
         for (size_t cellRow{0}; cellRow < 11; cellRow++) {
-            for (size_t col{0}; col < board->HORZNSZ - 1; col++) {
+            for (size_t col{0}; col < board->getHrSz() - 1; col++) {
                 if (col == 0) {
                     switch (row) {
                         case 1:
@@ -741,32 +590,11 @@ void drawBrd(const Board *const board) {
                             cout << getBlnk(24, false);
                     }
                 } else {
-                    curPce = getPce(board, row, col);
+                    curPce = board->getPce(row, col);
                     lghtCel = (col + row - 1) % 2 != 0;
-                    if (!curPce->empty) {
-                        switch (curPce->pieceID) {
-                            case PieceID::KING:
-                                drwKing(lghtCel, cellRow, curPce->pceClr);
-                                break;
-                            case PieceID::QUEEN:
-                                drwQuen(lghtCel, cellRow, curPce->pceClr);
-                                break;
-                            case PieceID::ROOK:
-                                drwRook(lghtCel, cellRow, curPce->pceClr);
-                                break;
-                            case PieceID::BISHOP:
-                                drwBshp(lghtCel, cellRow, curPce->pceClr);
-                                break;
-                            case PieceID::KNIGHT:
-                                drwKnit(lghtCel, cellRow, curPce->pceClr);
-                                break;
-                            case PieceID::PAWN:
-                                drwPawn(lghtCel, cellRow, curPce->pceClr);
-                                break;
-                            default:
-                                drwBlRw(lghtCel);
-                        }
-                    } else
+                    if (!curPce->isEmpty())
+                        curPce->drawPce(lghtCel, cellRow);
+                    else
                         drwBlRw(lghtCel);
                 }
             }
@@ -775,34 +603,9 @@ void drawBrd(const Board *const board) {
     }
     // Draw bottom of board
     cout << getBlnk(24, false);
-    for (size_t col{1}; col < board->HORZNSZ - 1; col++)
+    for (size_t col{1}; col < board->getHrSz() - 1; col++)
         cout << '+' << string(23, '-');
     cout << "+\n\n" << board->white->name << "\n\n";
-}
-
-void dealloc(Board *board) {
-    dealloc(board->board, board->VERTSZE, board->HORZNSZ);
-
-    dealloc(board->white);
-    board->white = nullptr;
-    dealloc(board->black);
-    board->black = nullptr;
-
-    delete board;
-    board = nullptr;
-}
-
-void dealloc(Piece ***pceArry, const size_t vertSze, const size_t horzSze) {
-    if (pceArry != nullptr) {
-        for (size_t row{0}; row < vertSze; row++) {
-            for (size_t col{0}; col < horzSze; col++)
-                dealloc(pceArry[row][col]);
-            delete []pceArry[row];
-            pceArry[row] = nullptr;
-        }
-        delete []pceArry;
-        pceArry = nullptr;
-    }
 }
 
 bool getOpt() {
@@ -814,53 +617,6 @@ bool getOpt() {
 
     cout << "Invalid option, enter new option: ";
     return getOpt();
-}
-
-Piece *getPce(const Board *const board, const Coord &coord) {
-    return getPce(board, coord.getRow(), coord.getCol());
-}
-
-Piece *getPce(const Board *const board, const size_t row, const size_t col) {
-    return board->board[row][col];
-}
-
-void mvePce(Board *const board, const Coord &a, const Coord &b) {
-    Piece *pceA{getPce(board, a)};
-    Piece *pceB{getPce(board, b)};
-    Piece *tmp{pceA};
-
-    if (!pceB->empty) {
-        if (pceA->pceClr == PlyrClr::WHITE)
-            cout << board->white->name << " has captured " << board->black->name << "'s " << getName(board, b) << "!\n";
-        else
-            cout << board->black->name << " has captured " << board->white->name << "'s " << getName(board, b) << "!\n";
-
-        dealloc(board->board[b.getRow()][b.getCol()]);
-        board->board[b.getRow()][b.getCol()] = newPce();
-        pceB = getPce(board, b);
-    }
-    board->board[a.getRow()][a.getCol()] = pceB;
-    board->board[b.getRow()][b.getCol()] = tmp;
-}
-
-const char *getName(const Board *const board, const Coord &coord, const bool captlze) {
-    return getName(board, coord.getRow(), coord.getCol(), captlze);
-}
-
-const char *getName(const Board *const board, const size_t row, const size_t col, const bool captlze) {
-    static const char *PCENME_U[7] = {"N/A", "King", "Queen", "Rook", "Bishop", "Knight", "Pawn"};
-    static const char *PCENME_L[7] = {"N/A", "king", "queen", "rook", "bishop", "knight", "pawn"};
-    if (captlze)
-        return PCENME_U[static_cast<size_t>(getPce(board, row, col)->pieceID)];
-    return PCENME_L[static_cast<size_t>(getPce(board, row, col)->pieceID)];
-}
-
-bool isOOB(const Coord &coord) {
-    return isOOB(coord.getRow(), coord.getCol());
-}
-
-bool isOOB(const size_t row, const size_t col) {
-    return row < 1 || row > 8 || col < 1 || col > 8;
 }
 
 void clrScrn() {
@@ -963,17 +719,17 @@ void write(fstream &file, const string &data) {
 void kingMov(const Board *const board, const bool tgtMode, const Coord &initPos, Array *const data, const PlyrClr &player) {
     // Order: Top-Left (clockwise)
     static const Coord offsets[] = {Coord{-1, -1}, Coord{-1, 0}, Coord{-1, 1}, Coord{0, -1}, Coord{0, 1}, Coord{1, -1}, Coord{1, 0}, Coord{1, 1}};
-    Piece *initPce{getPce(board, initPos)};
+    Piece *initPce{board->getPce(initPos)};
 
     for (size_t i{0}; i < sizeof(offsets) / sizeof(offsets[0]); i++) {
         Coord curPos{initPos};
         curPos += offsets[i];
 
-        if (!isOOB(curPos)) {
-            Piece *tgtPce{getPce(board, &curPos)};
+        if (!board->isOOB(curPos)) {
+            Piece *tgtPce{board->getPce(curPos)};
             if (tgtMode) {
                 if (tgtChk(false, initPce, tgtPce, player)) {
-                    if (tgtPce->pieceID == PieceID::KING)
+                    if (tgtPce->pceType() == PieceID::KING)
                         data->push_back(&curPos);
                 }
             } else {
@@ -988,19 +744,19 @@ void kingMov(const Board *const board, const bool tgtMode, const Coord &initPos,
 void lineMov(const Board *const board, const bool tgtMode, const bool intrpse, const Coord &initPos, Array *const data, const PlyrClr &player) {
     // Order: Up, Down, Left, Right
     static const Coord offsets[] = {Coord{-1, 0}, Coord{1, 0}, Coord{0, -1}, Coord{0, 1}};
-    Piece *initPce{getPce(board, initPos)};
+    Piece *initPce{board->getPce(initPos)};
 
     for (size_t i{0}; i < sizeof(offsets) / sizeof(offsets[0]); i++) {
-        Coord curPos{walkPth(board, initPos, offsets[i].getRow(), offsets[i].getCol())};
+        Coord curPos{walkPth(board, initPos, offsets[i].row(), offsets[i].col())};
         if (!tgtMode) {
             Array *path{calcPth(board, initPos, curPos)};
             data->push_back(path);
         }
-        if (!isOOB(curPos)) {
-            Piece *tgtPce{getPce(board, curPos)};
+        if (!board->isOOB(curPos)) {
+            Piece *tgtPce{board->getPce(curPos)};
             if (tgtMode) {
                 if (tgtChk(intrpse, initPce, tgtPce, player)) {
-                    if (tgtPce->pieceID == PieceID::QUEEN || tgtPce->pieceID == PieceID::ROOK)
+                    if (tgtPce->pceType() == PieceID::QUEEN || tgtPce->pceType() == PieceID::ROOK)
                         data->push_back(curPos);
                 }
             } else {
@@ -1015,19 +771,19 @@ void lineMov(const Board *const board, const bool tgtMode, const bool intrpse, c
 void diagMov(const Board *const board, const bool tgtMode, const bool intrpse, const Coord &initPos, Array *const data, const PlyrClr &player) {
     // Order: Top-Left, Top-Right, Bottom-Left, Bottom-Right
     static const Coord offsets[] = {Coord{-1, -1}, Coord{-1, 1}, Coord{1, -1}, Coord{1, 1}};
-    Piece *initPce{getPce(board, initPos)};
+    Piece *initPce{board->getPce(initPos)};
 
     for (size_t i{0}; i < sizeof(offsets) / sizeof(offsets[0]); i++) {
-        Coord curPos{walkPth(board, initPos, offsets[i].getRow(), offsets[i].getCol())};
+        Coord curPos{walkPth(board, initPos, offsets[i].row(), offsets[i].col())};
         if (!tgtMode) {
             Array *path{calcPth(board, initPos, curPos)};
             data->push_back(path);
         }
-        if (!isOOB(curPos)) {
-            Piece *tgtPce{getPce(board, curPos)};
+        if (!board->isOOB(curPos)) {
+            Piece *tgtPce{board->getPce(curPos)};
             if (tgtMode) {
                 if (tgtChk(intrpse, initPce, tgtPce, player)) {
-                    if (tgtPce->pieceID == PieceID::QUEEN || tgtPce->pieceID == PieceID::BISHOP)
+                    if (tgtPce->pceType() == PieceID::QUEEN || tgtPce->pceType() == PieceID::BISHOP)
                         data->push_back(curPos);
                 }
             } else {
@@ -1042,17 +798,17 @@ void diagMov(const Board *const board, const bool tgtMode, const bool intrpse, c
 void knitMov(const Board *const board, const bool tgtMode, const bool intrpse, const Coord &initPos, Array *const data, const PlyrClr &player) {
     // Order: Top-Left (clockwise)
     static const Coord offsets[] = {Coord{-2, -1}, Coord{-2, 1}, Coord{-1, 2}, {1, 2}, Coord{2, 1}, Coord{2, -1}, Coord{1, -2}, Coord{-1, -2}};
-    Piece *initPce{getPce(board, initPos)};
+    Piece *initPce{board->getPce(initPos)};
 
     for (size_t i{0}; i < sizeof(offsets) / sizeof(offsets[0]); i++) {
         Coord curPos{initPos};
         curPos += offsets[i];
 
-        if (!isOOB(curPos)) {
-            Piece *tgtPce{getPce(board, &curPos)};
+        if (!board->isOOB(curPos)) {
+            Piece *tgtPce{board->getPce(curPos)};
             if (tgtMode) {
                 if (tgtChk(intrpse, initPce, tgtPce, player)) {
-                    if (tgtPce->pieceID == PieceID::KNIGHT)
+                    if (tgtPce->pceType() == PieceID::KNIGHT)
                         data->push_back(&curPos);
                 }
             } else {
@@ -1068,7 +824,7 @@ void pawnMov(const Board *const board, const bool tgtMode, const bool intrpse, c
     // {+-2, 0} offsets are calculated if the pawn has not moved yet
     // Order: (White) 2 Space Forward, 1 Space Forward, Diagonal Left, Diagonal Right, (Black) Diagonal Right, Diagonal Left, 1 Space Forward, 2 Space Forward
     static const Coord offsets[] = {Coord{-2, 0}, Coord{-1, 0}, Coord{-1, -1}, Coord{-1, 1}, Coord{1, -1}, Coord{1, 1}, Coord{1, 0}, Coord{2, 0}};
-    const Piece *const initPce{getPce(board, initPos)};
+    const Piece *const initPce{board->getPce(initPos)};
     Coord curPos{};
     size_t start;
     size_t end;
@@ -1088,19 +844,19 @@ void pawnMov(const Board *const board, const bool tgtMode, const bool intrpse, c
             curPos = initPos;
             curPos += offsets[i];
 
-            if (!isOOB(curPos)) {
-                Piece *tgtPce{getPce(board, &curPos)};
+            if (!board->isOOB(curPos)) {
+                Piece *tgtPce{board->getPce(curPos)};
                 if (tgtChk(intrpse, initPce, tgtPce, player)) {
                     if (intrpse) {
                         if (i == 0 || i == 8) {
-                            if (tgtPce->fstMove && tgtPce->pieceID == PieceID::PAWN)
+                            if (tgtPce->isFstMv() && tgtPce->pceType() == PieceID::PAWN)
                                 data->push_back(&curPos);
                         } else {
-                            if (tgtPce->pieceID == PieceID::PAWN)
+                            if (tgtPce->pceType() == PieceID::PAWN)
                                 data->push_back(&curPos);
                         }
                     } else {
-                        if (tgtPce->pieceID == PieceID::PAWN)
+                        if (tgtPce->pceType() == PieceID::PAWN)
                             data->push_back(&curPos);
                     }
                 }
@@ -1108,22 +864,22 @@ void pawnMov(const Board *const board, const bool tgtMode, const bool intrpse, c
         }
     } else {
         // Not in target mode: checking if the piece can move to the final position
-        start = initPce->pceClr == PlyrClr::WHITE ? (initPce->fstMove ? 0 : 1) : 4;
-        end = initPce->pceClr == PlyrClr::WHITE ? 4 : (initPce->fstMove ? 8 : 7);
-        size_t diagSta = initPce->pceClr == PlyrClr::WHITE ? 2 : 4;
-        size_t strStrt = initPce->pceClr == PlyrClr::WHITE ? start : 6;
-        size_t strEnd = initPce->pceClr == PlyrClr::WHITE ? 2 : end;
+        start = initPce->whosPce() == PlyrClr::WHITE ? (initPce->isFstMv() ? 0 : 1) : 4;
+        end = initPce->whosPce() == PlyrClr::WHITE ? 4 : (initPce->isFstMv() ? 8 : 7);
+        size_t diagSta = initPce->whosPce() == PlyrClr::WHITE ? 2 : 4;
+        size_t strStrt = initPce->whosPce() == PlyrClr::WHITE ? start : 6;
+        size_t strEnd = initPce->whosPce() == PlyrClr::WHITE ? 2 : end;
         for (size_t i{start}; i < end; i++) {
             curPos = initPos;
             curPos += offsets[i];
-            if (vldPcMv(board, getPce(board, initPos), &curPos)) {
+            if (vldPcMv(board, board->getPce(initPos), &curPos)) {
                 // If checking diagonals
                 if (i >= diagSta && i < diagSta + 2) {
-                    if (!getPce(board, &curPos)->empty && getPce(board, &curPos)->pceClr != initPce->pceClr)
+                    if (!board->getPce(curPos)->isEmpty() && board->getPce(curPos)->whosPce() != initPce->whosPce())
                         data->push_back(&curPos);
                 } else if (i >= strStrt && i < strEnd) {
                     // If checking straight line paths
-                    if (getPce(board, &curPos)->empty)
+                    if (board->getPce(curPos)->isEmpty())
                         data->push_back(&curPos);
                 } else
                 // Normal Checks
@@ -1135,14 +891,14 @@ void pawnMov(const Board *const board, const bool tgtMode, const bool intrpse, c
 
 void castle(const Board *const board, const Coord &initPos, Array *const data) {
     static const Coord offsets[] = {Coord{8, 1}, Coord{8, 3}, Coord{8, 8}, Coord{8, 7}, Coord{1, 1}, Coord{1, 3}, Coord{1, 8}, Coord{1, 7}};
-    Piece *initPce{getPce(board, initPos)};
+    Piece *initPce{board->getPce(initPos)};
 
-    if (initPce->pieceID == PieceID::KING && initPce->fstMove) {
-        size_t start = initPce->pceClr == PlyrClr::WHITE ? 0 : 4;
-        size_t end = initPce->pceClr == PlyrClr::WHITE ? 4 : 8;
+    if (initPce->pceType() == PieceID::KING && initPce->isFstMv()) {
+        size_t start = initPce->whosPce() == PlyrClr::WHITE ? 0 : 4;
+        size_t end = initPce->whosPce() == PlyrClr::WHITE ? 4 : 8;
         for (size_t i{start}; i < end; i += 2) {
-            Piece *offPce{getPce(board, &offsets[i])};
-            if (offPce->pieceID == PieceID::ROOK && offPce->fstMove && sfeSpce(board, &offsets[i + 1], initPce->pceClr) && unObPth(board, initPos, &offsets[i]))
+            Piece *offPce{board->getPce(offsets[i])};
+            if (offPce->pceType() == PieceID::ROOK && offPce->isFstMv() && sfeSpce(board, &offsets[i + 1], initPce->whosPce()) && unObPth(board, initPos, &offsets[i]))
                 data->push_back(&offsets[i + 1]);
         }
     }
@@ -1192,10 +948,10 @@ bool sfeSpce(const Board *const board, const Coord &tgtPos, const PlyrClr &playe
 
 Array *sfeMves(const Board *const board, const Coord &kingPos, Array *const whoChk) {
     Array *vldMves = new Array;
-    Piece *kingPce{getPce(board, kingPos)};
+    Piece *kingPce{board->getPce(kingPos)};
 
     // Determines the locations of the pieces that are putting the king in check
-    sfeSpce(board, kingPos, false, whoChk, kingPce->pceClr);
+    sfeSpce(board, kingPos, false, whoChk, kingPce->whosPce());
 
     // Determine which spaces the king can move to, not yet accounting for spaces where the king would still be in check
     kingMov(board, false, kingPos, vldMves);
@@ -1203,9 +959,9 @@ Array *sfeMves(const Board *const board, const Coord &kingPos, Array *const whoC
     // Eliminate surrounding spaces the king cannot move to, accounting for ones where the king would still be in check
     if (!vldMves->empty()) {
         for (size_t i{vldMves->size() - 1}; i > 0; i--)
-            if (!sfeSpce(board, (*vldMves)[i], kingPce->pceClr))
+            if (!sfeSpce(board, (*vldMves)[i], kingPce->whosPce()))
                 vldMves->remove(i);
-        if (!sfeSpce(board, (*vldMves)[0], kingPce->pceClr))
+        if (!sfeSpce(board, (*vldMves)[0], kingPce->whosPce()))
             vldMves->remove(0);
     }
     return vldMves;
@@ -1221,12 +977,12 @@ bool stlmte(const Board *const board, const PlyrClr &player) {
     Coord curCord;
     Array *vldMves = new Array;
     Piece *curPce;
-    for (size_t row{1}; row < board->VERTSZE - 1; row++) {
-        for (size_t col{1}; col < board->HORZNSZ - 1; col++) {
+    for (size_t row{1}; row < board->getVtSz() - 1; row++) {
+        for (size_t col{1}; col < board->getHrSz() - 1; col++) {
             curCord = Coord(row, col);
-            curPce = getPce(board, &curCord);
-            if (curPce->pceClr == player) {
-                switch (curPce->pieceID) {
+            curPce = board->getPce(curCord);
+            if (curPce->whosPce() == player) {
+                switch (curPce->pceType()) {
                     case PieceID::KING:
                         vldMves = sfeMves(board, &curCord);
                         break;
@@ -1266,35 +1022,35 @@ Array *calcPth(const Board *const board, const Coord &initPos, const Coord &tgtP
         Piece *curPce;
         Coord curPos;
 
-        if (abs(initPos.getRow() - tgtPos.getRow()) == abs(initPos.getCol() - tgtPos.getCol())) {
+        if (abs(initPos.row() - tgtPos.row()) == abs(initPos.col() - tgtPos.col())) {
             // Diagonal Path
-            start = initPos.getRow() > tgtPos.getRow() ? tgtPos : initPos;
-            end = initPos.getRow() > tgtPos.getRow() ? initPos : tgtPos;
-            incAmt = start.getRow() < end.getRow() && start.getCol() > end.getCol() ? Coord(1, -1) : Coord(1, 1);
-        } else if (initPos.getRow() == tgtPos.getRow()) {
+            start = initPos.row() > tgtPos.row() ? tgtPos : initPos;
+            end = initPos.row() > tgtPos.row() ? initPos : tgtPos;
+            incAmt = start.row() < end.row() && start.col() > end.col() ? Coord(1, -1) : Coord(1, 1);
+        } else if (initPos.row() == tgtPos.row()) {
             // Horizontal Path
             start = initPos <= tgtPos ? initPos : tgtPos;
             end = initPos <= tgtPos ? tgtPos : initPos;
             incAmt = Coord(0, 1);
-        } else if (initPos.getCol() == tgtPos.getCol()) {
+        } else if (initPos.col() == tgtPos.col()) {
             // Vertical Path
             start = initPos <= tgtPos ? initPos : tgtPos;
             end = initPos <= tgtPos ? tgtPos : initPos;
             incAmt = Coord(1, 0);
         }
-        if (incAmt.getRow() != CHAR_MIN) {
-            if (incBnds && !isOOB(start))
+        if (incAmt.row() != CHAR_MIN) {
+            if (incBnds && !board->isOOB(start))
                 path->push_back(start);
 
             curPos = start;
             curPos += incAmt;
-            curPce = getPce(board, &curPos);
-            while (!isOOB(curPos) && curPos != end && curPce->empty) {
+            curPce = board->getPce(curPos);
+            while (!board->isOOB(curPos) && curPos != end && curPce->isEmpty()) {
                 path->push_back(&curPos);
                 curPos += incAmt;
-                curPce = getPce(board, &curPos);
+                curPce = board->getPce(curPos);
             }
-            if (incBnds && !isOOB(end))
+            if (incBnds && !board->isOOB(end))
                 path->push_back(end);
         }
     }
@@ -1308,8 +1064,8 @@ Coord walkPth(const Board *const board, const Coord &initPos, const char rowOfst
 
     do {
         curPos += Coord{rowOfst, colOfst};
-        tgtPce = getPce(board, &curPos);
-    } while (!isOOB(curPos) && tgtPce->empty);
+        tgtPce = board->getPce(curPos);
+    } while (!board->isOOB(curPos) && tgtPce->isEmpty());
 
     return curPos;
 }
@@ -1322,10 +1078,10 @@ bool unObPth(const Board *const board, const Coord &initPos, const Coord &tgtPos
     Coord start;
     Coord end;
 
-    if (abs(initPos.getRow() - tgtPos.getRow()) == abs(initPos.getCol() - tgtPos.getCol())) {
+    if (abs(initPos.row() - tgtPos.row()) == abs(initPos.col() - tgtPos.col())) {
         // Diagonal Path
-        start = initPos.getRow() > tgtPos.getRow() ? tgtPos : initPos;
-        end = initPos.getRow() > tgtPos.getRow() ? initPos : tgtPos;
+        start = initPos.row() > tgtPos.row() ? tgtPos : initPos;
+        end = initPos.row() > tgtPos.row() ? initPos : tgtPos;
     } else {
         // Vertical/Horizontal Path
         // Vertical/Horizontal Path
@@ -1349,8 +1105,8 @@ bool vldMove(const Coord &target, const Array *const vldMves) {
 }
 
 bool vldPcMv(const Board *const board, const Piece *const init, const Coord &curPos) {
-    Piece *tgt{getPce(board, curPos)};
-    return !isOOB(curPos) && (tgt->empty || tgt->pceClr != init->pceClr);
+    Piece *tgt{board->getPce(curPos)};
+    return !board->isOOB(curPos) && (tgt->isEmpty() || tgt->whosPce() != init->whosPce());
 }
 
 bool tgtChk(const bool intrpse, const Piece *const init, const Piece *const tgt, const PlyrClr &player) {
@@ -1367,280 +1123,8 @@ bool tgtChk(const bool intrpse, const Piece *const init, const Piece *const tgt,
      * 2. The target space must be an enemy piece
      */
     if (intrpse)
-        return !tgt->empty && init->empty && tgt->pceClr == player;
-    return !tgt->empty && tgt->pceClr != player;
-}
-
-/*
- * Piece.h Functions
- */
-Piece *newPce(const PlyrClr pceClr, const PieceID pieceID) {
-    Piece *piece = new Piece;
-    if (pceClr == PlyrClr::NONE) {
-        piece->empty = true;
-        piece->pceClr = PlyrClr::NONE;
-        piece->pieceID = PieceID::EMPTY;
-    } else {
-        piece->empty = false;
-        piece->pceClr = pceClr;
-        piece->pieceID = pieceID;
-    }
-    piece->fstMove = true;
-
-    return piece;
-}
-
-Piece *newPce(fstream &file) {
-    Piece *piece = new Piece;
-    file.read(reinterpret_cast<char *>(piece), sizeof(Piece));
-    return piece;
-}
-
-void toFile(fstream &gmeFile, Piece *piece) {
-    gmeFile.write(reinterpret_cast<char *>(piece), sizeof(Piece));
-}
-
-void pmtePce(Piece *const piece) {
-    string usrChce;
-    cout << "Your pawn is able to promote! Which piece would you like to promote it with\n";
-    cout << "1. Queen\n";
-    cout << "2. Rook\n";
-    cout << "3. Knight\n";
-    cout << "4. Bishop\n";
-
-    cout << "Enter Option: ";
-    cin >> usrChce;
-    while (usrChce != "Queen" && usrChce != "Rook" && usrChce != "Knight" && usrChce != "Bishop") {
-        cout << "Invalid choice, enter new choice: ";
-        cin >> usrChce;
-    }
-
-    piece->fstMove = false;
-    if (usrChce == "Queen")
-        piece->pieceID = PieceID::QUEEN;
-    else if (usrChce == "Rook")
-        piece->pieceID = PieceID::ROOK;
-    else if (usrChce == "Knight")
-        piece->pieceID = PieceID::KNIGHT;
-    else if (usrChce == "Bishop")
-        piece->pieceID = PieceID::BISHOP;
-}
-
-void dealloc(Piece *piece) {
-    if (piece != nullptr)
-        delete piece;
-    piece = nullptr;
-}
-
-void drwKing(const bool light, const size_t row, const PlyrClr &player) {
-    switch (row) {
-        case 0:
-            drClmRw(".::.", light);
-            break;
-        case 1:
-            drClmRw("_::_", light);
-            break;
-        case 2:
-            drClmRw("/", "\\", 4, light, '_');
-            break;
-        case 3:
-            drClmRw("\\", "/", 6, light, player);
-            break;
-        case 4:
-            drClmRw("\\", "/", 4, light, player, '_');
-            break;
-        case 5:
-            drClmRw("(", ")", 4, light, '_');
-            break;
-        case 6:
-            drClmRw("|", "|", 2, light, player);
-            break;
-        case 7:
-            drClmRw("(", ")", 2, light, player, '_');
-            break;
-        case 8:
-            drClmRw("/", "\\", 4, light, player);
-            break;
-        case 9:
-            drClmRw("(", ")", 6, light, player, '_');
-            break;
-        case 10:
-            drClmRw("(", ")", 8, light, player, '_');
-            break;
-        case 11:
-            drClmRw("/", "\\", 8, light, player, '_');
-            break;
-        default:
-            drwBlRw(light);
-    }
-}
-
-void drwQuen(const bool light, const size_t row, const PlyrClr &player) {
-    switch (row) {
-        case 1:
-            drClmRw("_()_", light);
-            break;
-        case 2:
-            drClmRw("_/____\\_", light);
-            break;
-        case 3:
-            drClmRw("\\", "/", 6, light, player);
-            break;
-        case 4:
-            drClmRw("\\", "/", 4, light, player, '_');
-            break;
-        case 5:
-            drClmRw("(", ")", 4, light, '_');
-            break;
-        case 6:
-            drClmRw("|", "|", 2, light, player);
-            break;
-        case 7:
-            drClmRw("(", ")", 2, light, player, '_');
-            break;
-        case 8:
-            drClmRw("/", "\\", 4, light, player);
-            break;
-        case 9:
-            drClmRw("(", ")", 6, light, player, '_');
-            break;
-        case 10:
-            drClmRw("(", ")", 8, light, player, '_');
-            break;
-        case 11:
-            drClmRw("/", "\\", 6, light, player, '_');
-            break;
-        default:
-            drwBlRw(light);
-    }
-}
-
-void drwRook(const bool light, const size_t row, const PlyrClr &player) {
-    switch (row) {
-        case 3:
-            drClmRw("_  _  _", light);
-            break;
-        case 4:
-            drClmRw(player == PlyrClr::WHITE ? "|#||#||#|" : "| || || |", light);
-            break;
-        case 5:
-            drClmRw("|", "|", 7, light, player, '_');
-            break;
-        case 6:
-            drClmRw(player == PlyrClr::WHITE ? "\\## " : "\\__ ", " /", 3, light, player, '_');
-            break;
-        case 7:
-        case 9:
-            drClmRw("|", player == PlyrClr::WHITE ? "|#|" : "| |", 3, light, player, '_');
-            break;
-        case 8:
-            drClmRw(player == PlyrClr::WHITE ? "|#|" : "| |", "|", 3, light, player, '_');
-            break;
-        case 10:
-            drClmRw("(", ")", 7, light, player, '_');
-            break;
-        case 11:
-            drClmRw("/", "\\", 7, light, player, '_');
-            break;
-        default:
-            drwBlRw(light);
-    }
-}
-
-void drwBshp(const bool light, const size_t row, const PlyrClr &player) {
-    switch (row) {
-        case 2:
-            drClmRw("_O", light);
-            break;
-        case 3:
-            drClmRw("/", "//\\", 1, light, player);
-            break;
-        case 4:
-            drClmRw("{", "}", 5, light, player, '_');
-            break;
-        case 5:
-            drClmRw("\\", "/", 3, light, '_');
-            break;
-        case 6:
-            drClmRw("(", ")", 3, light, player, '_');
-            break;
-        case 7:
-            drClmRw("|", "|", 1, light, player);
-            break;
-        case 8:
-            drClmRw("/", "\\", 3, light, player);
-            break;
-        case 9:
-            drClmRw("(", ")", 5, light, player, '_');
-            break;
-        case 10:
-            drClmRw("(", ")", 7, light, player, '_');
-            break;
-        case 11:
-            drClmRw("/", "\\", 7, light, player, '_');
-            break;
-        default:
-            drwBlRw(light);
-    }
-}
-
-void drwKnit(const bool light, const size_t row, const PlyrClr &player) {
-    switch (row) {
-        case 3:
-            drClmRw("^^__", light);
-            break;
-        case 4:
-            drClmRw(" /", " _ \\_", 1, light, player);
-            break;
-        case 5:
-            drClmRw("<|", "__<", 4, light, player);
-            break;
-        case 6:
-            drClmRw("<|", "\\  ", 4, light, player);
-            break;
-        case 7:
-            drClmRw("<|", "\\ ", 5, light, player);
-            break;
-        case 8:
-            drClmRw("<|", "\\ ", 6, light, player);
-            break;
-        case 9:
-            drClmRw("_|", "|_", 4, light, player, '_');
-            break;
-        case 10:
-            drClmRw("(", ")", 8, light, player, '_');
-            break;
-        case 11:
-            drClmRw("/", "\\", 8, light, player, '_');
-            break;
-        default:
-            drwBlRw(light);
-    }
-}
-
-void drwPawn(const bool light, const size_t row, const PlyrClr &player) {
-    switch (row) {
-        case 6:
-            drClmRw("_", light);
-            break;
-        case 7:
-            drClmRw("(", ")", 1, light, player, '_');
-            break;
-        case 8:
-            drClmRw("(", ")", 3, light, player, '_');
-            break;
-        case 9:
-            drClmRw("_|", "|_", 1, light, player, '_');
-            break;
-        case 10:
-            drClmRw("(", ")", 5, light, player, '_');
-            break;
-        case 11:
-            drClmRw("/", "\\", 5, light, player, '_');
-            break;
-        default:
-            drwBlRw(light);
-    }
+        return !tgt->isEmpty() && init->isEmpty() && tgt->whosPce() == player;
+    return !tgt->isEmpty() && tgt->whosPce() != player;
 }
 
 /*

@@ -16,25 +16,13 @@ using namespace std;
  * Constructors
  */
 
-Coord::Coord() {
-    this->row = CHAR_MIN;
-    this->col = CHAR_MIN;
-}
+Coord::Coord() : r{CHAR_MIN}, c{CHAR_MIN} {}
 
-Coord::Coord(const char row, const char col) {
-    this->row = row;
-    this->col = col;
-}
+Coord::Coord(const char row, const char col) : r{row}, c{col} {}
 
-Coord::Coord(const Coord &toCopy) {
-    this->row = toCopy.row;
-    this->col = toCopy.col;
-}
+Coord::Coord(const Coord &toCopy) : r{toCopy.r}, c{toCopy.c} {}
 
-Coord::Coord(const Coord *const toCopy) {
-    this->row = toCopy->row;
-    this->col = toCopy->col;
-}
+Coord::Coord(const Coord *const toCopy) : r{toCopy->r}, c{toCopy->c} {}
 
 /*
  * Operator Overloads
@@ -50,7 +38,7 @@ fstream &operator>>(fstream &file, Coord *const coord) {
 }
 
 ostream &operator<<(ostream &out, const Coord *const coord) {
-    out << static_cast<char>(coord->col + 64) << static_cast<char>(coord->row + 48);
+    out << static_cast<char>(coord->c + 64) << static_cast<char>(coord->r + 48);
     return out;
 }
 
@@ -59,18 +47,18 @@ istream &operator>>(istream &in, Coord *const coord) {
     in >> input;
 
     if (input == "-1") {
-        coord->row = -1;
-        coord->col = -1;
+        coord->r = -1;
+        coord->c = -1;
         return in;
     }
     if (input == "-2") {
-        coord->row = -2;
-        coord->col = -2;
+        coord->r = -2;
+        coord->c = -2;
         return in;
     }
     if (input.length() == 2 && toupper(input[0]) <= 'H' && toupper(input[0]) >= 'A' && input[1] <= '8' && input[1] >= '1') {
-        coord->row = input[1] - 48;
-        coord->col = toupper(input[0]) - 64;
+        coord->r = input[1] - 48;
+        coord->c = toupper(input[0]) - 64;
         return in;
     }
 
@@ -79,11 +67,11 @@ istream &operator>>(istream &in, Coord *const coord) {
 }
 
 void Coord::operator+=(const Coord &coord) {
-    this->row += coord.row;
-    this->col += coord.col;
+    this->r += coord.r;
+    this->c += coord.c;
 }
 
 void Coord::operator=(const Coord &coord) {
-    this->row = coord.row;
-    this->col = coord.col;
+    this->r = coord.r;
+    this->c = coord.c;
 }

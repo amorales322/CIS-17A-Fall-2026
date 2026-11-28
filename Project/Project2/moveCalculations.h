@@ -8,7 +8,7 @@
 #ifndef MOVECALCULATIONS_H
 #define MOVECALCULATIONS_H
 
-#include "Board.h"
+#include "Board/Board.h"
 /*
  * Move Calculation Functions
  */

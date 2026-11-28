@@ -9,6 +9,9 @@
 #define ASCII_H
 #include "PlyrClr.h"
 
+#include <string>
+using namespace std;
+
 /*
  * Utility Functions
  */

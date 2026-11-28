@@ -55,11 +55,7 @@ void Array::resize(const size_t newSize) {
 /*
  * Constructors
  */
-Array::Array() {
-    this->data = alloc(DEFSIZE);
-    this->capcty = DEFSIZE;
-    this->sze = 0;
-}
+Array::Array() : data{alloc(DEFSIZE)}, capcty{DEFSIZE}, sze{0} {}
 
 Array::Array(size_t s) {
     if (s < 2) {
@@ -157,7 +153,7 @@ void Array::clear() {
 /*
  * Miscellaneous
  */
-int Array::search(const Coord& target) const {
+int Array::search(const Coord &target) const {
     if (!this->empty())
         for (size_t i{0}; i < this->sze; i++)
             if (this->data[i] == target)
