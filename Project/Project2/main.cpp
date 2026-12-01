@@ -22,9 +22,9 @@ using namespace std;
 #include "fileUtil.h"
 #include "moveCalculations.h"
 #include "Piece/Piece.h"
-#include "PieceID.h"
-#include "Player.h"
-#include "PlyrClr.h"
+#include "Piece/PieceID.h"
+#include "Player/Player.h"
+#include "Player/PlyrClr.h"
 
 
 // Global Constants not Variables
@@ -40,9 +40,6 @@ int main(int argc, char **argv) {
     /*
      * User inputs
      */
-    string flePth1;
-    string flePth2;
-    string flePth3;
     bool inpt{false};
 
     Coord tgtPce{};
@@ -64,12 +61,10 @@ int main(int argc, char **argv) {
     if (inpt) {
         // Game Save
         cout << "Enter the filename for the game save you would like to load: ";
-        flePth1 = getFPth();
-        opnFile(gameDta, flePth1);
+        opnFile(gameDta, getFPth());
     } else {
         cout << "Enter the filename for the game save you would like to save to: ";
-        flePth1 = getFPth();
-        opnFile(gameDta, flePth1, true);
+        opnFile(gameDta, getFPth(), true);
     }
     Board *board{};
     if (inpt)
@@ -81,12 +76,10 @@ int main(int argc, char **argv) {
     if (inpt) {
         // Player 1
         cout << "Enter the filename for player 1's data that you would like to load: ";
-        flePth2 = getFPth(flePth1);
-        opnFile(plyr1, flePth2);
+        opnFile(plyr1, getFPth());
     } else {
         cout << "Enter the filename for player 1's data that you would like to save to: ";
-        flePth2 = getFPth(flePth1);
-        opnFile(plyr1, flePth2, true);
+        opnFile(plyr1, getFPth(), true);
     }
     board->white = newPlyr(plyr1, inpt, 1);
 
@@ -96,13 +89,11 @@ int main(int argc, char **argv) {
     if (inpt) {
         // Player 2
         cout << "Enter the filename for player 2's data that you would like to load: ";
-        flePth3 = getFPth(flePth1, flePth2);
-        opnFile(plyr2, flePth3);
+        opnFile(plyr2, getFPth());
     } else {
         // Player 2
         cout << "Enter the filename for player 2's data that you would like to save to: ";
-        flePth3 = getFPth(flePth1, flePth2);
-        opnFile(plyr2, flePth3, true);
+        opnFile(plyr2, getFPth(), true);
     }
     board->black = newPlyr(plyr2, inpt, 2);
 
@@ -123,8 +114,10 @@ int main(int argc, char **argv) {
     Array *iPosePs = new Array;
 
     // Map/Process the Inputs -> Outputs
-    if (inpt)
-        ptPlrSt(board->white, board->black);
+    if (inpt) {
+        cout << board->white << '\n';
+        cout << board->black << '\n';
+    }
     do {
         /*
          * Main Game Loop
@@ -164,7 +157,7 @@ int main(int argc, char **argv) {
                         }
 
                         // Get Piece to Move
-                        cout << (board->whosTrn() == PlyrClr::WHITE ? board->white->name : board->black->name) <<
+                        cout << (board->whosTrn() == PlyrClr::WHITE ? board->white->getName() : board->black->getName()) <<
                                 ", your king is in check! Enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
                         cin >> tgtPce;
                         while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && !vldMove(tgtPce, canMove)) {
@@ -200,7 +193,7 @@ int main(int argc, char **argv) {
                 } else {
                     board->setStlm(stlmte(board, board->whosTrn()));
                     if (!board->isStlm()) {
-                        cout << (board->whosTrn() == PlyrClr::WHITE ? board->white->name : board->black->name) <<
+                        cout << (board->whosTrn() == PlyrClr::WHITE ? board->white->getName() : board->black->getName()) <<
                                 ", enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
                         do {
                             cin >> tgtPce;
@@ -291,10 +284,10 @@ int main(int argc, char **argv) {
          */
         if (board->whoCkmt() != PlyrClr::NONE || board->whoSurr() != PlyrClr::NONE) {
             if (board->whoCkmt() != PlyrClr::NONE)
-                cout << "Game over, " << (board->whoCkmt() == PlyrClr::WHITE ? board->black->name : board->white->name) << " wins!.\n";
+                cout << "Game over, " << (board->whoCkmt() == PlyrClr::WHITE ? board->black->getName() : board->white->getName()) << " wins!.\n";
             if (board->whoSurr() != PlyrClr::NONE)
-                cout << (board->whoSurr() == PlyrClr::WHITE ? board->white->name : board->black->name) << " has chosen to surrender, " << (board->whoSurr() == PlyrClr::WHITE
-                    ? board->black->name : board->white->name) << " wins!.\n";
+                cout << (board->whoSurr() == PlyrClr::WHITE ? board->white->getName() : board->black->getName()) << " has chosen to surrender, " << (board->whoSurr() == PlyrClr::WHITE
+                    ? board->black->getName() : board->white->getName()) << " wins!.\n";
             if (board->whoCkmt() == PlyrClr::WHITE || board->whoSurr() == PlyrClr::WHITE) {
                 board->white->nLoss++;
                 board->black->nWins++;
@@ -314,13 +307,13 @@ int main(int argc, char **argv) {
                 board->rstBrd();
                 break;
             case PlyrClr::WHITE:
-                cout << board->white->name << " has requested to end the game, would you like to end the game " << board->black->name << " (Y or N)?: ";
+                cout << board->white->getName() << " has requested to end the game, would you like to end the game " << board->black->getName() << " (Y or N)?: ";
                 inpt = !getOpt();
                 if (inpt)
                     board->setExit(PlyrClr::NONE);
                 break;
             case PlyrClr::BLACK:
-                cout << board->black->name << " has requested to end the game, would you like to end the game " << board->white->name << " (Y or N)?: ";
+                cout << board->black->getName() << " has requested to end the game, would you like to end the game " << board->white->getName() << " (Y or N)?: ";
                 inpt = !getOpt();
                 if (inpt)
                     board->setExit(PlyrClr::NONE);
@@ -329,11 +322,14 @@ int main(int argc, char **argv) {
     } while (inpt);
 
     // Display Inputs/Outputs
-    ptPlrSt(board->white, board->black);
+    cout << board->white << '\n';
+    cout << board->black << '\n';
 
     // Clean up memory and files
     cout << "Saving game...\n";
-    toFile(gameDta, plyr1, plyr2, board);
+    gameDta << board;
+    plyr1 << board->white;
+    plyr2 << board->black;
 
     delete board;
 
@@ -517,7 +513,7 @@ void drawBrd(const Board *const board) {
     bool lghtCel;
 
     // Draw Board Numbers
-    cout << "\n\n" << board->black->name << "\n\n";
+    cout << "\n\n" << board->black->getName() << "\n\n";
     for (size_t cellRow{3}; cellRow < 9; cellRow++) {
         for (size_t col{0}; col < board->getHrSz() - 1; col++) {
             switch (col) {
@@ -605,19 +601,10 @@ void drawBrd(const Board *const board) {
     cout << getBlnk(24, false);
     for (size_t col{1}; col < board->getHrSz() - 1; col++)
         cout << '+' << string(23, '-');
-    cout << "+\n\n" << board->white->name << "\n\n";
+    cout << "+\n\n" << board->white->getName() << "\n\n";
 }
 
-bool getOpt() {
-    char opt;
-    cin >> opt;
-    opt = static_cast<char>(toupper(opt));
-    if (opt == 'Y' || opt == 'N')
-        return opt == 'Y';
 
-    cout << "Invalid option, enter new option: ";
-    return getOpt();
-}
 
 void clrScrn() {
     cout << "\033[H\033[2J";
@@ -626,17 +613,7 @@ void clrScrn() {
 /*
  * fileUtil.h Functions
  */
-string getFPth(const string &comp1, const string &comp2) {
-    string input{};
-    cin >> input;
-    // Make sure its just a filename, not a filepath
-    if (input.find('.') == string::npos && input != comp1 && input != comp2) {
-        cin.ignore();
-        return input;
-    }
-    cout << "Invalid file, enter new filename: ";
-    return getFPth(comp1, comp2);
-}
+
 
 void opnFile(fstream &file, const string &filePth, const bool newFile) {
     if (newFile)
@@ -1125,60 +1102,4 @@ bool tgtChk(const bool intrpse, const Piece *const init, const Piece *const tgt,
     if (intrpse)
         return !tgt->isEmpty() && init->isEmpty() && tgt->whosPce() == player;
     return !tgt->isEmpty() && tgt->whosPce() != player;
-}
-
-/*
- * Player.h Functions
- */
-Player *newPlyr(fstream &file, const bool frmFile, const size_t plrNum) {
-    Player *player = new Player;
-    if (frmFile) {
-        file.seekp(0, ios::beg);
-        read(file, player->nWins);
-        read(file, player->nLoss);
-        read(file, player->name);
-    } else {
-        bool vldInpt;
-        player->nWins = 0;
-        player->nLoss = 0;
-        cout << "Player " << plrNum << ", enter your name (a-z, A-Z, and space only): ";
-        getline(cin, player->name);
-        do {
-            vldInpt = true;
-            for (size_t i{0}; i < player->name.length(); i++)
-                if (!(toupper(player->name[i]) >= 65 && toupper(player->name[i]) <= 90) && player->name[i] != 32)
-                    vldInpt = false;
-
-            if (!vldInpt) {
-                cout << "Invalid name, enter new name: ";
-                getline(cin, player->name);
-            }
-        } while (!vldInpt);
-    }
-    return player;
-}
-
-void toFile(fstream &file, Player *player) {
-    file.seekp(0, ios::beg);
-    write(file, player->nWins);
-    write(file, player->nLoss);
-    write(file, player->name);
-}
-
-void ptPlrSt(const Player *const plyr1, const Player *const plyr2) {
-    cout << "\n\n";
-    cout << plyr1->name << "'s Stats: \n";
-    cout << "# Wins: " << plyr1->nWins << '\n';
-    cout << "# Losses: " << plyr1->nLoss << '\n';
-
-    cout << plyr2->name << "'s Stats: \n";
-    cout << "# Wins: " << plyr2->nWins << '\n';
-    cout << "# Losses: " << plyr2->nLoss << '\n';
-    cout << "\n\n";
-}
-
-void dealloc(Player *player) {
-    if (player != nullptr)
-        delete player;
-    player = nullptr;
 }

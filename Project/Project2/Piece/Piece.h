@@ -8,8 +8,8 @@
 #ifndef PIECE_H
 #define PIECE_H
 
-#include "../PieceID.h"
-#include "../PlyrClr.h"
+#include "PieceID.h"
+#include "../Player/PlyrClr.h"
 #include "../ASCII.h"
 
 #include <fstream>  // File Stream Library

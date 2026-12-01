@@ -9,8 +9,8 @@
 #define BOARD_H
 
 #include "../Piece/Piece.h"
-#include "../Player.h"
-#include "../PlyrClr.h"
+#include "../Player/Player.h"
+#include "../Player/PlyrClr.h"
 #include "../Coord/Coord.h"
 #include "../fileUtil.h"
 
@@ -57,6 +57,9 @@ public:
     PlyrClr whoCkmt() const { return this->chkmte; }
     PlyrClr whoSurr() const { return this->surndr; }
     PlyrClr whoExit() const { return this->exitGme; }
+
+    Player *getWhte() const { return this->white; }
+    Player *getBlck() const { return this->black; }
 
     bool isStlm() const { return this->stlemte; }
     bool isDedPs() const { return this->deadPos; }
@@ -115,12 +118,5 @@ public:
 void drawBrd(const Board *);
 
 void clrScrn();
-
-
-/*
- * Input Functions
- */
-bool getOpt();
-
 
 #endif

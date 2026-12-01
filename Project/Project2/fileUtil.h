@@ -8,9 +8,9 @@
 #ifndef FILEUTIL_H
 #define FILEUTIL_H
 
-#include "PlyrClr.h"
+#include "Player/PlyrClr.h"
 
-string getFPth(const string & = "", const string & = "");
+
 
 void opnFile(fstream &, const string &, bool = false);
 

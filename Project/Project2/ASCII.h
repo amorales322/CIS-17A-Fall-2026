@@ -7,7 +7,7 @@
 
 #ifndef ASCII_H
 #define ASCII_H
-#include "PlyrClr.h"
+#include "Player/PlyrClr.h"
 
 #include <string>
 using namespace std;

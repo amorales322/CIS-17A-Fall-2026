@@ -183,9 +183,9 @@ void Board::mvePce(const Coord &a, const Coord &b) {
 
     if (!pceB->isEmpty()) {
         if (pceA->whosPce() == PlyrClr::WHITE)
-            cout << this->white->name << " has captured " << this->black->name << "'s " << getName(b) << "!\n";
+            cout << this->white->getName() << " has captured " << this->black->getName() << "'s " << getName(b) << "!\n";
         else
-            cout << this->black->name << " has captured " << this->white->name << "'s " << getName(b) << "!\n";
+            cout << this->black->getName() << " has captured " << this->white->getName() << "'s " << getName(b) << "!\n";
 
         delete this->board[b.row()][b.col()];
         this->board[b.row()][b.col()] = new Piece();
