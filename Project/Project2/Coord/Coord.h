@@ -10,12 +10,21 @@
 
 #include <fstream>  // File Handling Library
 #include <iostream> // Input Output Library
+#include <climits>  // C Numeric Limits Library
+#include <cctype>   // Character Handling Library
 using namespace std;
 
 class Coord {
 private:
-    char r;
-    char c;
+    char row;
+    char col;
+
+    // File writer/reader utility functions
+    char *recast(Coord &data) { return reinterpret_cast<char *>(&data); }
+
+    void read(fstream &file) { file.read(recast(*this), sizeof(*this)); }
+
+    void write(fstream &file) { file.write(recast(*this), sizeof(*this)); }
 
 public:
     /*
@@ -29,44 +38,48 @@ public:
     /*
      * Getters
      */
+    char getRow() const { return this->row; }
 
-    char row() const { return this->r; }
+    char getCol() const { return this->col; }
 
-    char col() const { return this->c; }
+    /*
+     * Setters
+     */
+    void setRow(char newRow) { this->row = newRow; }
 
-    void setRow(char newRow) { this->r = newRow; }
+    void setCol(char newCol) { this->col = newCol; }
 
-    void setCol(char newCol) { this->c = newCol; }
     /*
      * Operator Overloads
      */
+    // File Stream Insertion/Extraction Operator Overloads
+    friend fstream &operator<<(fstream &, Coord &);
+    friend fstream &operator<<(fstream &file, const Coord *coord) { return file << coord; }
 
-    // File Stream Input/Output
-    friend fstream &operator<<(fstream &, Coord *);
-    friend fstream &operator<<(fstream &file, Coord &coord) { return file << &coord; }
+    friend fstream &operator>>(fstream &, Coord &);
+    friend fstream &operator>>(fstream &file, const Coord *coord) { return file >> coord; }
 
-    friend fstream &operator>>(fstream &, Coord *);
-    friend fstream &operator>>(fstream &file, Coord &coord) { return file >> &coord; }
-
-    // Input/Output
-    friend ostream &operator<<(ostream &, const Coord *);
-    friend ostream &operator<<(ostream &out, const Coord &coord) { return out << &coord; }
+    // Stream Insertion/Extraction Operator Overloads
+    friend ostream &operator<<(ostream &, const Coord &);
+    friend ostream &operator<<(ostream &out, const Coord *coord) { return out << coord; }
 
     friend istream &operator>>(istream &, Coord *);
     friend istream &operator>>(istream &in, Coord &coord) { return in >> &coord; }
 
-
+    // Arithmetic Operator Overloads
     friend Coord operator+(const Coord &a, const Coord &b) {
-        return {static_cast<char>(a.r + b.r), static_cast<char>(a.c + b.c)};
+        return {static_cast<char>(a.row + b.row), static_cast<char>(a.col + b.col)};
     }
 
     void operator+=(const Coord &);
 
-    void operator=(const Coord &);
+    // Assignment Operator Overloads
+    Coord &operator=(const Coord &);
 
-    friend bool operator<=(const Coord &a, const Coord &b) { return a.r <= b.r && a.c <= b.c; }
+    // Compariosn Operaetor Overloads
+    friend bool operator<=(const Coord &a, const Coord &b) { return a.row <= b.row && a.col <= b.col; }
 
-    friend bool operator==(const Coord &a, const Coord &b) { return a.r == b.r && a.c == b.c; }
+    friend bool operator==(const Coord &a, const Coord &b) { return a.row == b.row && a.col == b.col; }
 
     friend bool operator!=(const Coord &a, const Coord &b) { return !(a == b); }
 };

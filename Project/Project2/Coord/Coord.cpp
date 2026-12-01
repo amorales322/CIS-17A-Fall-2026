@@ -5,40 +5,35 @@
  * Purpose: Coord Class Implementation
  */
 
-#include <fstream>  // File Handling Library
-#include <iostream> // Input Output Library
-#include <climits>  // C Numeric Limits Library
-using namespace std;
-
 #include "Coord.h"
 
 /*
  * Constructors
  */
 
-Coord::Coord() : r{CHAR_MIN}, c{CHAR_MIN} {}
+Coord::Coord() : row{CHAR_MIN}, col{CHAR_MIN} {}
 
-Coord::Coord(const char row, const char col) : r{row}, c{col} {}
+Coord::Coord(const char row, const char col) : row{row}, col{col} {}
 
-Coord::Coord(const Coord &toCopy) : r{toCopy.r}, c{toCopy.c} {}
+Coord::Coord(const Coord &toCopy) = default;
 
-Coord::Coord(const Coord *const toCopy) : r{toCopy->r}, c{toCopy->c} {}
+Coord::Coord(const Coord *const toCopy) : row{toCopy->row}, col{toCopy->col} {}
 
 /*
  * Operator Overloads
  */
-fstream &operator<<(fstream &file, Coord *const coord) {
-    file.write(reinterpret_cast<char *>(coord), sizeof(Coord));
+fstream &operator<<(fstream &file, Coord &coord) {
+    coord.write(file);
     return file;
 }
 
-fstream &operator>>(fstream &file, Coord *const coord) {
-    file.read(reinterpret_cast<char *>(coord), sizeof(Coord));
+fstream &operator>>(fstream &file, Coord &coord) {
+    coord.read(file);
     return file;
 }
 
-ostream &operator<<(ostream &out, const Coord *const coord) {
-    out << static_cast<char>(coord->c + 64) << static_cast<char>(coord->r + 48);
+ostream &operator<<(ostream &out, const Coord &coord) {
+    out << static_cast<char>(coord.col + 64) << static_cast<char>(coord.row + 48);
     return out;
 }
 
@@ -47,18 +42,18 @@ istream &operator>>(istream &in, Coord *const coord) {
     in >> input;
 
     if (input == "-1") {
-        coord->r = -1;
-        coord->c = -1;
+        coord->row = -1;
+        coord->col = -1;
         return in;
     }
     if (input == "-2") {
-        coord->r = -2;
-        coord->c = -2;
+        coord->row = -2;
+        coord->col = -2;
         return in;
     }
     if (input.length() == 2 && toupper(input[0]) <= 'H' && toupper(input[0]) >= 'A' && input[1] <= '8' && input[1] >= '1') {
-        coord->r = input[1] - 48;
-        coord->c = toupper(input[0]) - 64;
+        coord->row = static_cast<char>(input[1] - 48);
+        coord->col = static_cast<char>(toupper(input[0]) - 64);
         return in;
     }
 
@@ -67,11 +62,13 @@ istream &operator>>(istream &in, Coord *const coord) {
 }
 
 void Coord::operator+=(const Coord &coord) {
-    this->r += coord.r;
-    this->c += coord.c;
+    this->row += coord.row;
+    this->col += coord.col;
 }
 
-void Coord::operator=(const Coord &coord) {
-    this->r = coord.r;
-    this->c = coord.c;
+Coord &Coord::operator=(const Coord &coord) {
+    this->row = coord.row;
+    this->col = coord.col;
+
+    return *this;
 }

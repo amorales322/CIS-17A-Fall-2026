@@ -8,10 +8,10 @@
 #ifndef ARRAY_H
 #define ARRAY_H
 
-#include "../Coord/Coord.h"
-
 #include <iostream> // Input Output Library
 using namespace std;
+
+#include "../Coord/Coord.h"
 
 class Array {
 private:
@@ -34,18 +34,18 @@ public:
     /*
      * Constructors
      */
-    Array();
+    Array() : data{alloc(DEFSIZE)}, capcty{DEFSIZE}, sze{0} {}
     Array(size_t);
-    Array(const Array *);
+    Array(const Array *toCopy) : data{copy(toCopy->data, toCopy->capcity())}, capcty{toCopy->capcity()}, sze{toCopy->size()} {}
 
     /*
      * Getters
      */
     bool empty() const { return this->sze == 0; }
 
-    size_t size() const { return this->sze; }
+    unsigned int size() const { return this->sze; }
 
-    size_t capcity() const { return this->capcty; }
+    unsigned int capcity() const { return this->capcty; }
 
     /*
      * Operator Overloads
@@ -60,10 +60,12 @@ public:
      * Array Modifiers
      */
     void push_back(const Coord *);
-    void push_back(const Coord &);
+
+    void push_back(const Coord &coord) { this->push_back(&coord); }
+
     void push_back(const Array *);
 
-    void remove(int = -1);
+    void remove(size_t);
 
     void clear();
 

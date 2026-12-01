@@ -6,44 +6,38 @@
  */
 
 #include "Array.h"
-#include "../Coord/Coord.h"
 
 /*
- * Private Memory Allocators/Deallocators/Copy/Resize
+ * Utility Memory Allocator/Deallocator/Copy/Resize Functions
  */
 Coord **Array::alloc(size_t s) {
-    if (s < 2) {
-        cout << "Invalid Array Size. Initializing with default size of " << DEFSIZE << ".\n";
-        s = DEFSIZE;
-    }
+    s = s >= 2 ? s : DEFSIZE;
 
     // Todo: Memory Allocation Error
     Coord **newArry = new Coord *[s];
-    for (size_t i{0}; i < s; i++)
+    for (size_t i{0}; i < s; ++i)
         newArry[i] = nullptr;
 
     return newArry;
 }
 
 void Array::dealloc(Coord **array, const size_t s) {
-    for (size_t i{0}; i < s; i++) {
-        delete []array[i];
-        array[i] = nullptr;
-    }
+    for (size_t i{0}; i < s; ++i)
+        delete array[i];
+
     delete []array;
-    array = nullptr;
 }
 
 Coord **Array::copy(const Coord *const *const toCopy, const size_t s) {
-    Coord **copyRes = alloc(s);
-    for (size_t i{0}; i < s; i++)
-        copyRes[i] = new Coord(toCopy[i]);
-    return copyRes;
+    Coord **cpy = alloc(s);
+    for (size_t i{0}; i < s; ++i)
+        cpy[i] = new Coord(toCopy[i]);
+    return cpy;
 }
 
 void Array::resize(const size_t newSize) {
     Coord **newData = alloc(newSize);
-    for (size_t i{0}; i < this->size(); i++)
+    for (size_t i{0}; i < this->size(); ++i)
         newData[i] = this->data[i];
 
     delete []this->data;
@@ -51,28 +45,15 @@ void Array::resize(const size_t newSize) {
     this->capcty = newSize;
 }
 
-
 /*
  * Constructors
  */
-Array::Array() : data{alloc(DEFSIZE)}, capcty{DEFSIZE}, sze{0} {}
-
 Array::Array(size_t s) {
-    if (s < 2) {
-        cout << "Invalid Array Size. Initializing with default size of " << DEFSIZE << ".\n";
-        s = DEFSIZE;
-    }
+    s = s >= 2 ? s : DEFSIZE;
     this->data = alloc(s);
     this->capcty = s;
     this->sze = 0;
 }
-
-Array::Array(const Array *array) {
-    this->data = copy(array->data, array->capcity());
-    this->capcty = array->capcity();
-    this->sze = array->size();
-}
-
 
 /*
  * Operator Overloads
@@ -94,7 +75,7 @@ Array &Array::operator=(const Array *toAssign) {
 
 ostream &operator<<(ostream &out, const Array *array) {
     if (!array->empty())
-        for (size_t i{0}; i < array->size(); i++)
+        for (size_t i{0}; i < array->size(); ++i)
             out << array->data[i] << (i < array->size() - 1 ? " " : "");
     else
         out << "None";
@@ -106,38 +87,40 @@ ostream &operator<<(ostream &out, const Array *array) {
  */
 void Array::push_back(const Coord *const coord) {
     if (this->size() >= this->capcity())
-        this->resize(this->capcity() + 1);
+        this->resize(this->capcity() + Array::DEFSIZE);
     this->data[this->sze++] = new Coord{coord};
-}
-
-void Array::push_back(const Coord &coord) {
-    this->push_back(&coord);
 }
 
 void Array::push_back(const Array *const toApp) {
     if (!toApp->empty()) {
-        size_t fnlSize{this->size() + toApp->size()};
+        const size_t fnlSize{this->size() + toApp->size()};
+
         if (this->capcity() < fnlSize)
             resize(fnlSize);
-        for (size_t i{this->size()}; i < fnlSize; i++)
+        for (size_t i{this->size()}; i < fnlSize; ++i)
             this->data[i] = new Coord{toApp->data[i - this->size()]};
         this->sze = fnlSize;
     }
 }
 
-void Array::remove(int idx) {
+void Array::remove(const size_t idx) {
     if (!this->empty()) {
-        if (idx < 0 || idx == this->size() - 1) {
+        // If removing the last index
+        if (idx == this->size() - 1) {
             delete this->data[--this->sze];
             this->data[this->size()] = nullptr;
         } else if (idx < this->size()) {
+            // If removing an index within the array and not at the end
             delete this->data[idx];
             this->data[idx] = nullptr;
-            for (size_t i{static_cast<size_t>(idx)}; i < this->size() - 1; i++) {
+
+            // Start at the index removed and pull the next element into the current slot
+            for (size_t i{idx}; i < this->size() - 1; ++i)
                 this->data[i] = this->data[i + 1];
-            }
-            this->sze--;
-            for (size_t i{this->size()}; i < this->capcity(); i++)
+            --this->sze;
+
+            // Make sure empty array slots are set to nullptr
+            for (size_t i{this->size()}; i < this->capcity(); ++i)
                 this->data[i] = nullptr;
         }
     }
@@ -145,7 +128,7 @@ void Array::remove(int idx) {
 
 
 void Array::clear() {
-    dealloc(this->data, this->sze);
+    dealloc(this->data, this->size());
     this->data = alloc(this->capcity());
     this->sze = 0;
 }
@@ -155,8 +138,8 @@ void Array::clear() {
  */
 int Array::search(const Coord &target) const {
     if (!this->empty())
-        for (size_t i{0}; i < this->sze; i++)
-            if (this->data[i] == target)
+        for (size_t i{0}; i < this->size(); ++i)
+            if (this->data[i] == &target)
                 return i;
 
     return -1;
