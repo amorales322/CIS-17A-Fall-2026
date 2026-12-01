@@ -1,5 +1,5 @@
 /*
- * File:   fileUtil.h
+ * File: fileUtil.h
  * Author: Anthony Morales
  * Created on December 1, 2026, 11:13 AM
  * Purpose: File Handling Utility Functions

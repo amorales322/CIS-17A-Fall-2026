@@ -221,7 +221,7 @@ public:
 /*
  * Printing
  */
-void drawBrd(const Board *);
+
 
 void clrScrn();
 
