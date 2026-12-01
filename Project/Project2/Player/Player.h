@@ -13,7 +13,7 @@
 #include <string>   // String Library
 using namespace std;
 
-#include "../fileUtil.h"
+#include "../FileUtil/fileUtil.h"
 
 class Player {
 private:

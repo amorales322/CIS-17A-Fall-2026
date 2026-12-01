@@ -1,14 +1,18 @@
 /*
-* File:   fileUtil.h
+ * File:   fileUtil.h
  * Author: Anthony Morales
- * Created on October 24, 2026, 1:54 PM
- * Purpose:  CIS-17A Fall 2026 Project 1 - Chess
+ * Created on December 1, 2026, 11:13 AM
+ * Purpose: File Handling Utility Functions
  */
 
 #ifndef FILEUTIL_H
 #define FILEUTIL_H
 
-#include "Player/PlyrClr.h"
+#include <fstream>  // File Stream Library
+#include <iostream> // Input Output Library
+using namespace std;
+
+#include "../Player/PlyrClr.h"
 
 
 
