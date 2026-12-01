@@ -41,14 +41,22 @@ private:
     static const unsigned char HORZNSZ{10};
 
     /*
-     * Allocators/Deallocators
+     * Utility Allocator/Deallocator Functions
      */
-    void alocPce();
+    Piece ***alocNul();
 
-    void dealloc(Piece ***, size_t, size_t);
+    Piece ***alocEmp(Piece *** = nullptr);
+
+    void dealloc(Piece ***);
+
+    Piece ***alocPce();
 
 public:
-    Board();
+    /*
+     * Constructor
+     */
+    Board() : whoTurn{PlyrClr::WHITE}, check{PlyrClr::NONE}, chkmte{PlyrClr::NONE}, surndr{PlyrClr::NONE}, exitGme{PlyrClr::NONE}, stlemte{false}, deadPos{false},
+              board{this->alocPce()}, white{nullptr}, black{nullptr}, wKngPos{Coord{8, 5}}, bKngPos{Coord{1, 5}} {}
 
     /*
      * Getters/Setters
@@ -90,13 +98,12 @@ public:
      */
     void rstBrd();
 
-    Piece *getPce(const Coord &) const;
-
-    Piece *getPce(size_t, size_t) const;
+    Piece *getPce(const Coord &coord) const { return getPce(coord.getRow(), coord.getCol()); }
+    Piece *getPce(const size_t row, const size_t col) const { return this->board[row][col]; }
 
     void mvePce(const Coord &, const Coord &);
 
-    const char *getName(const Coord &, bool = false) const;
+    const char *getName(const Coord &coord, const bool captlze = false) const { return getName(coord.getRow(), coord.getCol(), captlze); }
 
     const char *getName(size_t, size_t, bool = false) const;
 
