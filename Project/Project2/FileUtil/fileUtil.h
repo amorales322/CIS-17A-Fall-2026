@@ -10,10 +10,10 @@
 
 #include <fstream>  // File Stream Library
 #include <iostream> // Input Output Library
+#include <cstring>  // C String Library
 using namespace std;
 
 #include "../Player/PlyrClr.h"
-
 
 
 void opnFile(fstream &, const string &, bool = false);
@@ -52,5 +52,9 @@ void write(fstream &, size_t);
 void read(fstream &, string &);
 
 void write(fstream &, const string &);
+
+void read(fstream &, char *);
+
+void write(fstream &, char *);
 
 #endif

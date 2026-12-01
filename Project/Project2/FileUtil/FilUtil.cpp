@@ -80,3 +80,21 @@ void write(fstream &file, const string &data) {
     write(file, nameLen);
     file.write(data.data(), nameLen * sizeof(data[0]));
 }
+
+char *read(fstream &file) {
+    size_t nameLen{};
+    read(file, nameLen);
+
+    char *data = new char[nameLen + 1];
+    file.read(data, nameLen * sizeof(data[0]));
+
+    return data;
+}
+
+void write(fstream &file, char *data) {
+    size_t nameLen{strlen(data)};
+
+    // Write length of name (Not including null terminator) and the name itself
+    write(file, nameLen);
+    file.write(data, nameLen * sizeof(data[0]));
+}

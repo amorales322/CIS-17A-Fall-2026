@@ -11,6 +11,7 @@
 #include <fstream>  // File Stream Library
 #include <iostream> // Input Output Library
 #include <string>   // String Library
+#include <cstring>  // C String Library
 using namespace std;
 
 #include "../FileUtil/fileUtil.h"
@@ -19,20 +20,22 @@ class Player {
 private:
     unsigned short nWins;
     unsigned short nLoss;
-    string name;
+    char *name;
 
 public:
-    Player() : nWins{0}, nLoss{0} {}
-    Player(const string &name) : nWins{0}, nLoss{0}, name{name} {}
+    Player(const string &);
 
-    friend fstream &operator<<(fstream &, Player *);
+    friend fstream &operator<<(fstream &, const Player *);
     friend fstream &operator>>(fstream &, Player *);
 
-    friend ostream &operator<<(ostream &, Player *);
+    friend ostream &operator<<(ostream &, const Player *);
 
-    const char *getName() const { return name.c_str(); }
+    const char *getName() const { return name; }
 
+    // Todo: Implement
     friend void setKPos();
+
+    ~Player() { delete []name; }
 };
 
 /*
@@ -42,6 +45,6 @@ bool getOpt();
 
 const char *getFPth(const string & = "", const string & = "");
 
-const char *getPlNm(size_t);
+const char *getName(size_t);
 
 #endif
