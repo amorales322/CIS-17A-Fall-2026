@@ -134,7 +134,7 @@ void Array::clear() {
 }
 
 /*
- * Miscellaneous
+ * Searching Function
  */
 int Array::search(const Coord &target) const {
     if (!this->empty())

@@ -7,11 +7,6 @@
 
 #include "Piece.h"
 
-Piece::Piece() : pieceID{PieceID::EMPTY}, empty{true}, pceClr{PlyrClr::NONE}, fstMove{true} {}
-
-Piece::Piece(const PlyrClr pceClr, const PieceID pieceID) : pieceID{pieceID}, empty{true}, pceClr{pceClr}, fstMove{true} {}
-
-
 fstream &operator<<(fstream &file, Piece *const piece) {
     file.write(reinterpret_cast<char *>(piece), sizeof(Piece));
     return file;

@@ -10,7 +10,8 @@
 
 #include "PieceID.h"
 #include "../Player/PlyrClr.h"
-#include "../ASCII.h"
+#include "../Screen/Screen.h"
+#include "../FileUtil/fileUtil.h"
 
 #include <fstream>  // File Stream Library
 #include <iostream> // Input Output Library
@@ -42,9 +43,9 @@ public:
     /*
      * Allocators
      */
-    Piece();
+    Piece() : pieceID{PieceID::EMPTY}, empty{true}, pceClr{PlyrClr::NONE}, fstMove{true} {}
 
-    Piece(PlyrClr, PieceID);
+    Piece(const PlyrClr pceClr, const PieceID pieceID) : pieceID{pieceID}, empty{true}, pceClr{pceClr}, fstMove{true} {}
 
     /*
      * Getters/Setters

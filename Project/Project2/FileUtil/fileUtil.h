@@ -53,7 +53,7 @@ void read(fstream &, string &);
 
 void write(fstream &, const string &);
 
-void read(fstream &, char *);
+char *read(fstream &);
 
 void write(fstream &, char *);
 

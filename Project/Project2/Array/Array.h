@@ -21,13 +21,10 @@ private:
 
     static const size_t DEFSIZE = 15;
 
-    // Memory Allocator/Deallocator/Copy/Resize
+    // Utility Memory Allocator/Deallocator/Copy/Resize Functions
     static Coord **alloc(size_t);
-
     static void dealloc(Coord **, size_t);
-
     static Coord **copy(const Coord *const*, size_t);
-
     void resize(size_t);
 
 public:
@@ -60,9 +57,7 @@ public:
      * Array Modifiers
      */
     void push_back(const Coord *);
-
     void push_back(const Coord &coord) { this->push_back(&coord); }
-
     void push_back(const Array *);
 
     void remove(size_t);
@@ -70,7 +65,7 @@ public:
     void clear();
 
     /*
-     * Miscellaneous
+     * Searching Function
      */
     int search(const Coord &) const;
 

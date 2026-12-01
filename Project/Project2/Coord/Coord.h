@@ -67,10 +67,7 @@ public:
     friend istream &operator>>(istream &in, Coord &coord) { return in >> &coord; }
 
     // Arithmetic Operator Overloads
-    friend Coord operator+(const Coord &a, const Coord &b) {
-        return {static_cast<char>(a.row + b.row), static_cast<char>(a.col + b.col)};
-    }
-
+    friend Coord operator+(const Coord &a, const Coord &b) { return {static_cast<char>(a.row + b.row), static_cast<char>(a.col + b.col)}; }
     void operator+=(const Coord &);
 
     // Assignment Operator Overloads
@@ -78,9 +75,7 @@ public:
 
     // Compariosn Operaetor Overloads
     friend bool operator<=(const Coord &a, const Coord &b) { return a.row <= b.row && a.col <= b.col; }
-
     friend bool operator==(const Coord &a, const Coord &b) { return a.row == b.row && a.col == b.col; }
-
     friend bool operator!=(const Coord &a, const Coord &b) { return !(a == b); }
 };
 

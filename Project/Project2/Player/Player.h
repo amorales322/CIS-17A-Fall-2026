@@ -23,19 +23,38 @@ private:
     char *name;
 
 public:
-    Player(const string &);
+    /*
+     * Constructor
+     */
+    Player(char *);
 
+    /*
+     * Operator Overloads
+     */
     friend fstream &operator<<(fstream &, const Player *);
     friend fstream &operator>>(fstream &, Player *);
 
     friend ostream &operator<<(ostream &, const Player *);
 
-    const char *getName() const { return name; }
+    /*
+     * Getters
+     */
+    const char *getName() const { return this->name; }
+    unsigned short getWins() const { return this->nWins; }
+    unsigned short getLoss() const { return this->nLoss; }
 
+    /*
+     * Setters
+     */
+    void incWin() { ++this->nWins; }
+    void incLoss() { ++this->nLoss; }
     // Todo: Implement
     friend void setKPos();
 
-    ~Player() { delete []name; }
+    /*
+     * Deallocator
+     */
+    ~Player() { delete []this->name; }
 };
 
 /*
@@ -43,7 +62,7 @@ public:
  */
 bool getOpt();
 
-const char *getFPth(const string & = "", const string & = "");
+const char *getFPth(const char * = "", const char * = "");
 
 const char *getName(size_t);
 
