@@ -48,8 +48,6 @@ public:
      */
     void incWin() { ++this->nWins; }
     void incLoss() { ++this->nLoss; }
-    // Todo: Implement
-    friend void setKPos();
 
     /*
      * Deallocator

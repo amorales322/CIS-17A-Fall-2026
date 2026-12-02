@@ -65,6 +65,12 @@ public:
     void clear();
 
     /*
+     * Element acessors
+     */
+    Coord *start() const { return this->data[0]; }
+    Coord *end() const { return this->data[this->sze - 1]; }
+
+    /*
      * Searching Function
      */
     int search(const Coord &) const;

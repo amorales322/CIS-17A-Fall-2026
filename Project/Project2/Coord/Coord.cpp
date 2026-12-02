@@ -65,10 +65,3 @@ void Coord::operator+=(const Coord &coord) {
     this->row += coord.row;
     this->col += coord.col;
 }
-
-Coord &Coord::operator=(const Coord &coord) {
-    this->row = coord.row;
-    this->col = coord.col;
-
-    return *this;
-}

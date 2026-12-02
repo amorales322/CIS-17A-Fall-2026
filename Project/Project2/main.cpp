@@ -23,6 +23,7 @@ using namespace std;
 #include "Piece/PieceID.h"
 #include "Player/Player.h"
 #include "Player/PlyrClr.h"
+#include "Screen/Screen.h"
 
 
 // Global Constants not Variables

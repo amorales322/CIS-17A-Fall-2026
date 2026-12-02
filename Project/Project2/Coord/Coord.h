@@ -71,7 +71,7 @@ public:
     void operator+=(const Coord &);
 
     // Assignment Operator Overloads
-    Coord &operator=(const Coord &);
+    Coord &operator=(const Coord &) = default;
 
     // Compariosn Operaetor Overloads
     friend bool operator<=(const Coord &a, const Coord &b) { return a.row <= b.row && a.col <= b.col; }

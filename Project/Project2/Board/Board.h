@@ -122,11 +122,11 @@ public:
      */
 
     /*
-     * King move does not need target or interpose modes because:
-     * 1. Target mode for each piece type is covered with the other functions
-     * 2. A piece cannot interpose between adjacent pieces
+     * Returns an array of all positions the piece can move to
+     * King move does not need interpose mode because:
+     * 1. A piece cannot interpose between adjacent pieces
      */
-    void kingMov(bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
+    Array *kingMov(bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
     /*
      * These Functions have three modes
@@ -136,13 +136,16 @@ public:
      *
      * Returns: Array of all piece positions that can reach the initial location
      */
-    void lineMov(bool, bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
+    Array *lineMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
-    void diagMov(bool, bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
+    Array *diagMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
-    void knitMov(bool, bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
+    Array *knitMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
-    void pawnMov(bool, bool, const Coord &, Array *, const PlyrClr & = PlyrClr::NONE);
+    Array *pawnMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
+
+    Array *pthMov(bool, bool, const Coord &, PlyrClr, const PieceID [2], const Coord [], size_t);
+    Array *specMov(bool, bool, const Coord &, PlyrClr, PieceID, const Coord [], size_t);
 
     // Target & Interpose modes not needed, castling only applies to the king
     void castle(const Coord &, Array *);
@@ -228,8 +231,6 @@ public:
 /*
  * Printing
  */
-
-
 void clrScrn();
 
 #endif
