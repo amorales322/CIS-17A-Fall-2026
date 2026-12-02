@@ -52,50 +52,56 @@ int main(int argc, char **argv) {
     fstream gameDta;
 
     /*
+     * Board/Player Variables
+     */
+    Player *p1 = new Player;
+    Player *p2 = new Player;
+    Board *board = new Board{p1, p2};
+
+    /*
      * Loading Data
      */
-    cout << "Would you like to load a game from a save file?: ";
-    inpt = getOpt();
-    cin.ignore();
-    if (inpt) {
-        // Game Save
-        cout << "Enter the filename for the game save you would like to load: ";
-        opnFile(gameDta, getFPth());
-    } else {
-        cout << "Enter the filename for the game save you would like to save to: ";
-        opnFile(gameDta, getFPth(), true);
-    }
-    Board *board{};
-    if (inpt)
-        gameDta >> board;
-
     cout << "Would you like to load player save data for player 1 from a file?: ";
     inpt = getOpt();
-    cin.ignore();
     if (inpt) {
         // Player 1
         cout << "Enter the filename for player 1's data that you would like to load: ";
         opnFile(plyr1, getFPth());
+        plyr1 >> p1;
     } else {
         cout << "Enter the filename for player 1's data that you would like to save to: ";
         opnFile(plyr1, getFPth(), true);
+        p1->setName(getName(1));
     }
-    board->white = newPlyr(plyr1, inpt, 1);
 
     cout << "Would you like to load player save data for player 2 from a file?: ";
     inpt = getOpt();
-    cin.ignore();
     if (inpt) {
         // Player 2
         cout << "Enter the filename for player 2's data that you would like to load: ";
         opnFile(plyr2, getFPth());
+        plyr2 >> p2;
     } else {
         // Player 2
         cout << "Enter the filename for player 2's data that you would like to save to: ";
         opnFile(plyr2, getFPth(), true);
+        p2->setName(getName(2));
     }
-    board->black = newPlyr(plyr2, inpt, 2);
 
+    cout << "Would you like to load a game from a save file?: ";
+    inpt = getOpt();
+    if (inpt) {
+        // Game Save
+        cout << "Enter the filename for the game save you would like to load: ";
+        opnFile(gameDta, getFPth());
+        gameDta >> board;
+    } else {
+        cout << "Enter the filename for the game save you would like to save to: ";
+        opnFile(gameDta, getFPth(), true);
+    }
+
+    // Screen class instance
+    Screen *display = Screen::getScrn(board);
 
     /*
      * Game Arrays
@@ -112,32 +118,33 @@ int main(int argc, char **argv) {
     // Stores the location(s) of where piece(s) can go to in order to interpose
     Array *iPosePs = new Array;
 
+    /*
+     * Other Variables
+     */
+    PlyrClr whoTurn;
+
     // Map/Process the Inputs -> Outputs
     if (inpt) {
-        cout << board->white << '\n';
-        cout << board->black << '\n';
+        cout << board->getPlyr(PlyrClr::WHITE) << '\n';
+        cout << board->getPlyr(PlyrClr::BLACK) << '\n';
     }
     do {
         /*
          * Main Game Loop
          */
         do {
-            drawBrd(board);
+            display->drawBrd();
             board->chkDPos();
             if (!board->isDedPs()) {
-                if (board->whoChk() == board->whosTrn()) {
-                    if (board->whoChk() == PlyrClr::WHITE)
-                        vldMves = sfeMves(board, board->wKngPos, whoChk);
-                    else
-                        vldMves = sfeMves(board, board->bKngPos, whoChk);
+                whoTurn = board->whosTrn();
+                if (board->whoChk() == whoTurn) {
+                    vldMves = board->sfeMves(board->gtKngPs(board->whoChk()), whoChk);
 
                     // If no safe spaces remain after this elimination process ends, the game ends
                     if (vldMves->empty())
-                        board->setCkmt(board->whosTrn());
-                    else if (board->whosTrn() == PlyrClr::WHITE)
-                        canMove->push_back(board->wKngPos);
+                        board->setCkmt(whoTurn);
                     else
-                        canMove->push_back(board->bKngPos);
+                        canMove->push_back(board->gtKngPs(whoTurn));
 
                     // If the king is just in check and not in checkmate
                     if (board->whoCkmt() == PlyrClr::NONE) {
@@ -147,19 +154,15 @@ int main(int argc, char **argv) {
                          * 2. If the king is in check by multiple pieces, then no piece cannot interpose between the multiple pieces and the king, and we just skip to the player input
                          */
                         if (whoChk->size() == 1) {
-                            if (board->whosTrn() == PlyrClr::WHITE)
-                                pceIntr(board, board->wKngPos, (*whoChk)[0], canIPos, iPosePs, board->whosTrn());
-                            else
-                                pceIntr(board, board->bKngPos, (*whoChk)[0], canIPos, iPosePs, board->whosTrn());
+                            board->pceIntr(board->gtKngPs(whoTurn), *(*whoChk)[0], canIPos, iPosePs, whoTurn);
                             if (!canIPos->empty())
                                 canMove->push_back(canIPos);
                         }
 
                         // Get Piece to Move
-                        cout << (board->whosTrn() == PlyrClr::WHITE ? board->white->getName() : board->black->getName()) <<
-                                ", your king is in check! Enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
+                        cout << board->getPlyr(whoTurn)->getName() << ", your king is in check! Enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
                         cin >> tgtPce;
-                        while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && !vldMove(tgtPce, canMove)) {
+                        while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && !board->vldMove(tgtPce, canMove)) {
                             cout << "Invalid selection, select a new piece to move: ";
                             cin >> tgtPce;
                         }
@@ -171,7 +174,7 @@ int main(int argc, char **argv) {
                             cin >> whereTo;
                             // If king is selected
                             if (canMove->search(tgtPce) == 0) {
-                                while (!vldMove(whereTo, vldMves)) {
+                                while (!board->vldMove(whereTo, vldMves)) {
                                     cout << "Cannot move your " << board->getName(tgtPce) << " here, enter new spot to move your " << board->getName(tgtPce) << " to: ";
                                     cin >> whereTo;
                                 }
@@ -184,59 +187,57 @@ int main(int argc, char **argv) {
                             }
                         } else {
                             if (tgtPce == Coord{-1, -1})
-                                board->setSurr(board->whosTrn());
+                                board->setSurr(whoTurn);
                             else if (tgtPce == Coord{-2, -2})
-                                board->setExit(board->whosTrn());
+                                board->setExit(whoTurn);
                         }
                     }
                 } else {
-                    board->setStlm(stlmte(board, board->whosTrn()));
+                    board->chkStlm();
                     if (!board->isStlm()) {
-                        cout << (board->whosTrn() == PlyrClr::WHITE ? board->white->getName() : board->black->getName()) <<
-                                ", enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
+                        cout << board->getPlyr(whoTurn)->getName() << ", enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
                         do {
                             cin >> tgtPce;
-                            while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && (
-                                       board->getPce(tgtPce)->isEmpty() || board->getPce(tgtPce)->whosPce() != board->whosTrn())) {
+                            while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && (board->getPce(tgtPce)->isEmpty() || board->getPce(tgtPce)->whosPce() != whoTurn)) {
                                 cout << "Invalid selection, enter a new piece that you would like to move: ";
                                 cin >> tgtPce;
                             }
                             if (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2}) {
                                 switch (board->getPce(tgtPce)->pceType()) {
                                     case PieceID::KING:
-                                        vldMves = sfeMves(board, tgtPce);
+                                        vldMves = board->sfeMves(tgtPce);
                                         break;
                                     case PieceID::QUEEN:
-                                        lineMov(board, false, false, tgtPce, vldMves);
-                                        diagMov(board, false, false, tgtPce, vldMves);
+                                        board->lineMov(false, false, tgtPce);
+                                        board->diagMov(false, false, tgtPce);
                                         break;
                                     case PieceID::ROOK:
-                                        lineMov(board, false, false, tgtPce, vldMves);
+                                        board->lineMov(false, false, tgtPce);
                                         break;
                                     case PieceID::BISHOP:
-                                        diagMov(board, false, false, tgtPce, vldMves);
+                                        board->diagMov(false, false, tgtPce);
                                         break;
                                     case PieceID::KNIGHT:
-                                        knitMov(board, false, false, tgtPce, vldMves);
+                                        board->knitMov(false, false, tgtPce);
                                         break;
                                     case PieceID::PAWN:
-                                        pawnMov(board, false, false, tgtPce, vldMves);
+                                        board->pawnMov(false, false, tgtPce);
                                         break;
                                 }
                                 if (vldMves->empty())
                                     cout << "This piece cannot move anywhere at the moment, enter a new piece you would like to move: ";
                             } else {
                                 if (tgtPce == Coord{-1, -1})
-                                    board->setSurr(board->whosTrn());
+                                    board->setSurr(whoTurn);
                                 else if (tgtPce == Coord{-2, -2})
-                                    board->setExit(board->whosTrn());
+                                    board->setExit(whoTurn);
                             }
                         } while (vldMves->empty() && board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE);
 
                         if (board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE) {
                             cout << "Where would you like to move your " << board->getName(tgtPce) << " to (Can move to: " << vldMves << "): ";
                             cin >> whereTo;
-                            while (!vldMove(whereTo, vldMves)) {
+                            while (!board->vldMove(whereTo, vldMves)) {
                                 cout << "Cannot move your " << board->getName(tgtPce) << " here, enter new spot to move your " << board->getName(tgtPce) << " to: ";
                                 cin >> whereTo;
                             }
@@ -245,32 +246,29 @@ int main(int argc, char **argv) {
                 }
 
                 if (board->whoCkmt() == PlyrClr::NONE && !board->isStlm() && board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE) {
-                    board->getPce(tgtPce)->fstMove = false;
-                    if (board->getPce(tgtPce)->pceType() == PieceID::KING) {
-                        if (board->whosTrn() == PlyrClr::WHITE)
-                            board->wKngPos = whereTo;
-                        else
-                            board->bKngPos = whereTo;
-                    }
-                    if (board->getPce(tgtPce)->pceType() == PieceID::PAWN && (whereTo.row() == 1 || whereTo.row() == 8))
+                    board->getPce(tgtPce)->setFstM(false);
+                    if (board->getPce(tgtPce)->pceType() == PieceID::KING)
+                        board->stKngPs(whoTurn, whereTo);
+
+                    if (board->getPce(tgtPce)->pceType() == PieceID::PAWN && (whereTo.getRow() == 1 || whereTo.getRow() == 8))
                         board->getPce(tgtPce)->pmtePce();
                     board->mvePce(tgtPce, whereTo);
 
-                    if (board->whosTrn() == PlyrClr::WHITE) {
-                        if (!sfeSpce(board, board->bKngPos, PlyrClr::BLACK))
+                    if (whoTurn == PlyrClr::WHITE) {
+                        if (!board->sfeSpce(board->gtKngPs(PlyrClr::BLACK), PlyrClr::BLACK))
                             board->setChk(PlyrClr::BLACK);
                         else
                             board->setChk(PlyrClr::NONE);
                     } else {
-                        if (!sfeSpce(board, board->wKngPos, PlyrClr::WHITE))
+                        if (!board->sfeSpce(board->gtKngPs(PlyrClr::WHITE), PlyrClr::WHITE))
                             board->setChk(PlyrClr::WHITE);
                         else
                             board->setChk(PlyrClr::NONE);
                     }
-                    board->setTrn(board->whosTrn() == PlyrClr::WHITE ? PlyrClr::BLACK : PlyrClr::WHITE);
+                    board->setTrn(whoTurn == PlyrClr::WHITE ? PlyrClr::BLACK : PlyrClr::WHITE);
                 }
             }
-            clrScrn();
+            display->clrScrn();
             canMove->clear();
             vldMves->clear();
             whoChk->clear();
@@ -283,16 +281,18 @@ int main(int argc, char **argv) {
          */
         if (board->whoCkmt() != PlyrClr::NONE || board->whoSurr() != PlyrClr::NONE) {
             if (board->whoCkmt() != PlyrClr::NONE)
-                cout << "Game over, " << (board->whoCkmt() == PlyrClr::WHITE ? board->black->getName() : board->white->getName()) << " wins!.\n";
+                cout << "Game over, " << (board->whoCkmt() == PlyrClr::WHITE ? board->getPlyr(PlyrClr::BLACK)->getName() : board->getPlyr(PlyrClr::WHITE)->getName()) <<
+                        " wins!.\n";
             if (board->whoSurr() != PlyrClr::NONE)
-                cout << (board->whoSurr() == PlyrClr::WHITE ? board->white->getName() : board->black->getName()) << " has chosen to surrender, " << (
-                    board->whoSurr() == PlyrClr::WHITE ? board->black->getName() : board->white->getName()) << " wins!.\n";
+                cout << board->getPlyr(board->whoSurr())->getName() << " has chosen to surrender, " << (board->whoSurr() == PlyrClr::WHITE
+                                                                                                            ? board->getPlyr(PlyrClr::BLACK)->getName()
+                                                                                                            : board->getPlyr(PlyrClr::WHITE)->getName()) << " wins!.\n";
             if (board->whoCkmt() == PlyrClr::WHITE || board->whoSurr() == PlyrClr::WHITE) {
-                board->white->nLoss++;
-                board->black->nWins++;
+                board->getPlyr(PlyrClr::WHITE)->incLoss();
+                board->getPlyr(PlyrClr::BLACK)->incWin();
             } else {
-                board->white->nWins++;
-                board->black->nLoss++;
+                board->getPlyr(PlyrClr::WHITE)->incWin();
+                board->getPlyr(PlyrClr::BLACK)->incLoss();
             }
         }
         if (board->isStlm())
@@ -306,13 +306,15 @@ int main(int argc, char **argv) {
                 board->rstBrd();
                 break;
             case PlyrClr::WHITE:
-                cout << board->white->getName() << " has requested to end the game, would you like to end the game " << board->black->getName() << " (Y or N)?: ";
+                cout << board->getPlyr(PlyrClr::WHITE)->getName() << " has requested to end the game, would you like to end the game " << board->getPlyr(PlyrClr::BLACK)->getName()
+                        << " (Y or N)?: ";
                 inpt = !getOpt();
                 if (inpt)
                     board->setExit(PlyrClr::NONE);
                 break;
             case PlyrClr::BLACK:
-                cout << board->black->getName() << " has requested to end the game, would you like to end the game " << board->white->getName() << " (Y or N)?: ";
+                cout << board->getPlyr(PlyrClr::BLACK)->getName() << " has requested to end the game, would you like to end the game " << board->getPlyr(PlyrClr::WHITE)->getName()
+                        << " (Y or N)?: ";
                 inpt = !getOpt();
                 if (inpt)
                     board->setExit(PlyrClr::NONE);
@@ -321,16 +323,23 @@ int main(int argc, char **argv) {
     } while (inpt);
 
     // Display Inputs/Outputs
-    cout << board->white << '\n';
-    cout << board->black << '\n';
+    cout << board->getPlyr(PlyrClr::WHITE) << '\n';
+    cout << board->getPlyr(PlyrClr::BLACK) << '\n';
 
     // Clean up memory and files
     cout << "Saving game...\n";
     gameDta << board;
-    plyr1 << board->white;
-    plyr2 << board->black;
+    plyr1 << board->getPlyr(PlyrClr::WHITE);
+    plyr2 << board->getPlyr(PlyrClr::BLACK);
 
     delete board;
+    delete p1;
+    delete p2;
+    delete canMove;
+    delete vldMves;
+    delete whoChk;
+    delete canIPos;
+    delete iPosePs;
 
     plyr1.close();
     plyr2.close();
@@ -339,6 +348,3 @@ int main(int argc, char **argv) {
     // Exit the Program
     return 0;
 }
-
-
-
