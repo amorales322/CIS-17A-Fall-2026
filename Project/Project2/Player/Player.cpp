@@ -8,11 +8,6 @@
 #include "Player.h"
 
 /*
- * Constructor
- */
-Player::Player(char *name) : name{name}, nWins{0}, nLoss{0} {}
-
-/*
  * Operator Overloads
  */
 fstream &operator<<(fstream &file, const Player *const player) {
@@ -42,7 +37,7 @@ ostream &operator<<(ostream &out, const Player *const player) {
 /*
  * Input Functions
  */
-const char *getName(const size_t plrNum) {
+char *getName(const size_t plrNum) {
     string input;
     bool vldInpt;
     cout << "Player " << plrNum << ", enter your name (a-z, A-Z, and space only): ";

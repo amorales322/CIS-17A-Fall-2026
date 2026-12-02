@@ -59,6 +59,7 @@ public:
     void push_back(const Coord *);
     void push_back(const Coord &coord) { this->push_back(&coord); }
     void push_back(const Array *);
+    void push_back(const Array &toApp) { this->push_back(&toApp); }
 
     void remove(size_t);
 

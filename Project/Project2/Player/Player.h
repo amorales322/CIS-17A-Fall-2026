@@ -26,7 +26,7 @@ public:
     /*
      * Constructor
      */
-    Player(char *);
+    Player() : nWins{0}, nLoss{0}, name{nullptr} {}
 
     /*
      * Operator Overloads
@@ -48,6 +48,7 @@ public:
      */
     void incWin() { ++this->nWins; }
     void incLoss() { ++this->nLoss; }
+    void setName(char *nme) { this->name = nme; }
 
     /*
      * Deallocator
@@ -62,6 +63,6 @@ bool getOpt();
 
 const char *getFPth(const char * = "", const char * = "");
 
-const char *getName(size_t);
+char *getName(size_t);
 
 #endif

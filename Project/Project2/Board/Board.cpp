@@ -100,6 +100,25 @@ Piece ***Board::alocPce() {
     return pceArry;
 }
 
+Player *Board::getPlyr(const PlyrClr who) const {
+    if (who == PlyrClr::WHITE)
+        return this->white;
+    return this->black;
+}
+
+Coord Board::gtKngPs(const PlyrClr who) const {
+    if (who == PlyrClr::WHITE)
+        return this->wKngPos;
+    return this->bKngPos;
+}
+
+void Board::stKngPs(const PlyrClr who, const Coord &newPos) {
+    if (who == PlyrClr::WHITE)
+        this->wKngPos = newPos;
+    else
+        this->bKngPos = newPos;
+}
+
 fstream &operator<<(fstream &file, Board *const board) {
     // Save Game Data
     file.seekp(0, ios::beg);
@@ -237,7 +256,7 @@ Board::~Board() {
  * Generic move calculation functions that can be specialized by other functions
  */
 // Used to calculate moves that have a path
-Array *Board::pthMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player, const PieceID pceType[2], const Coord offsets[], const size_t nOffset) {
+Array Board::pthMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player, const PieceID pceType[2], const Coord offsets[], const size_t nOffset) {
     Array data{};
     Piece *initPce{this->getPce(initPos)};
     Coord fnlPos;
@@ -260,11 +279,11 @@ Array *Board::pthMov(const bool tgtMode, const bool intrpse, const Coord &initPo
             }
         }
     }
-    return &data;
+    return data;
 }
 
 // Used to calculate moves that have a specific set of moves
-Array *Board::specMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player, const PieceID pceType, const Coord offsets[], const size_t nOffset) {
+Array Board::specMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player, const PieceID pceType, const Coord offsets[], const size_t nOffset) {
     Array data{};
     Piece *initPce{this->getPce(initPos)};
     Piece *tgtPce;
@@ -285,10 +304,10 @@ Array *Board::specMov(const bool tgtMode, const bool intrpse, const Coord &initP
             }
         }
     }
-    return &data;
+    return data;
 }
 
-Array *Board::kingMov(const bool tgtMode, const Coord &initPos, const PlyrClr player) {
+Array Board::kingMov(const bool tgtMode, const Coord &initPos, const PlyrClr player) {
     // Order: Top-Left (clockwise)
     static const Coord offsets[] = {Coord{-1, -1}, Coord{-1, 0}, Coord{-1, 1}, Coord{0, -1}, Coord{0, 1}, Coord{1, -1}, Coord{1, 0}, Coord{1, 1}};
     static const size_t nOffset{sizeof(offsets) / sizeof(offsets[0])};
@@ -296,7 +315,7 @@ Array *Board::kingMov(const bool tgtMode, const Coord &initPos, const PlyrClr pl
     return this->specMov(tgtMode, false, initPos, player, PieceID::KING, offsets, nOffset);
 }
 
-Array *Board::knitMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
+Array Board::knitMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
     // Order: Top-Left (clockwise)
     static const Coord offsets[] = {Coord{-2, -1}, Coord{-2, 1}, Coord{-1, 2}, {1, 2}, Coord{2, 1}, Coord{2, -1}, Coord{1, -2}, Coord{-1, -2}};
     static const size_t nOffset{sizeof(offsets) / sizeof(offsets[0])};
@@ -304,7 +323,7 @@ Array *Board::knitMov(const bool tgtMode, const bool intrpse, const Coord &initP
     return this->specMov(tgtMode, intrpse, initPos, player, PieceID::KNIGHT, offsets, nOffset);
 }
 
-Array *Board::lineMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
+Array Board::lineMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
     // Order: Up, Down, Left, Right
     static const Coord offsets[] = {Coord{-1, 0}, Coord{1, 0}, Coord{0, -1}, Coord{0, 1}};
     static const size_t nOffset{sizeof(offsets) / sizeof(offsets[0])};
@@ -313,7 +332,7 @@ Array *Board::lineMov(const bool tgtMode, const bool intrpse, const Coord &initP
     return this->pthMov(tgtMode, intrpse, initPos, player, toCheck, offsets, nOffset);
 }
 
-Array *Board::diagMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
+Array Board::diagMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
     // Order: Top-Left, Top-Right, Bottom-Left, Bottom-Right
     static const Coord offsets[] = {Coord{-1, -1}, Coord{-1, 1}, Coord{1, -1}, Coord{1, 1}};
     static const size_t nOffset{sizeof(offsets) / sizeof(offsets[0])};
@@ -322,7 +341,7 @@ Array *Board::diagMov(const bool tgtMode, const bool intrpse, const Coord &initP
     return this->pthMov(tgtMode, intrpse, initPos, player, toCheck, offsets, nOffset);
 }
 
-Array *Board::pawnMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
+Array Board::pawnMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
     // {+-2, 0} offsets are calculated if the pawn has not moved yet
     // Order: (White) 2 Space Forward, 1 Space Forward, Diagonal Left, Diagonal Right, (Black) Diagonal Right, Diagonal Left, 1 Space Forward, 2 Space Forward
     static const Coord offsets[] = {Coord{-2, 0}, Coord{-1, 0}, Coord{-1, -1}, Coord{-1, 1}, Coord{1, -1}, Coord{1, 1}, Coord{1, 0}, Coord{2, 0}};
@@ -386,7 +405,7 @@ Array *Board::pawnMov(const bool tgtMode, const bool intrpse, const Coord &initP
             }
         }
     }
-    return &data;
+    return data;
 }
 
 void Board::castle(const Coord &initPos, Array *const data) {
@@ -474,7 +493,7 @@ Array *Board::sfeMves(const Coord &kingPos) {
     return sfeMves(kingPos, &whoChk);
 }
 
-bool Board::stlmte(const PlyrClr &player) {
+void Board::chkStlm() {
     Coord curCord;
     Array vldMves;
     Piece *curPce;
@@ -483,7 +502,7 @@ bool Board::stlmte(const PlyrClr &player) {
         for (size_t col{1}; col < this->getHrSz() - 1; col++) {
             curCord = Coord{static_cast<char>(row), static_cast<char>(col)};
             curPce = this->getPce(curCord);
-            if (curPce->whosPce() == player) {
+            if (curPce->whosPce() == this->whoTurn) {
                 switch (curPce->pceType()) {
                     case PieceID::KING:
                         vldMves = sfeMves(curCord);
@@ -505,12 +524,14 @@ bool Board::stlmte(const PlyrClr &player) {
                         vldMves.push_back(pawnMov(false, false, curCord));
                         break;
                 }
-                if (!vldMves.empty())
-                    return false;
+                if (!vldMves.empty()) {
+                    this->stlemte = false;
+                    return;
+                }
             }
         }
     }
-    return true;
+    this->stlemte = true;
 }
 
 Array *Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBnds) {
@@ -599,7 +620,7 @@ bool Board::vldPcMv(const Piece *const init, const Coord &curPos) {
     return !this->isOOB(curPos) && (tgt->isEmpty() || tgt->whosPce() != init->whosPce());
 }
 
-bool tgtChk(const bool intrpse, const Piece *const init, const Piece *const tgt, const PlyrClr &player) {
+bool Board::tgtChk(const bool intrpse, const Piece *const init, const Piece *const tgt, const PlyrClr &player) {
     /*
      * For interpose mode, three criteria must be met
      * 1. The target space must not be empty

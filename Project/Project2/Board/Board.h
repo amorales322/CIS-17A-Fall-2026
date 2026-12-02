@@ -55,24 +55,24 @@ public:
     /*
      * Constructor
      */
-    Board() : whoTurn{PlyrClr::WHITE}, check{PlyrClr::NONE}, chkmte{PlyrClr::NONE}, surndr{PlyrClr::NONE}, exitGme{PlyrClr::NONE}, stlemte{false}, deadPos{false},
-              board{this->alocPce()}, white{nullptr}, black{nullptr}, wKngPos{Coord{8, 5}}, bKngPos{Coord{1, 5}} {}
+    Board() = delete;
+
+    Board(Player *white, Player *black) : whoTurn{PlyrClr::WHITE}, check{PlyrClr::NONE}, chkmte{PlyrClr::NONE}, surndr{PlyrClr::NONE}, exitGme{PlyrClr::NONE}, stlemte{false},
+                                          deadPos{false}, board{this->alocPce()}, white{white}, black{black}, wKngPos{Coord{8, 5}}, bKngPos{Coord{1, 5}} {}
 
     /*
      * Getters/Setters
      */
-    unsigned char getVtSz() const { return VERTSZE; }
-    unsigned char getHrSz() const { return HORZNSZ; }
+    static unsigned char getVtSz() { return VERTSZE; }
+    static unsigned char getHrSz() { return HORZNSZ; }
 
     PlyrClr whosTrn() const { return this->whoTurn; }
     PlyrClr whoChk() const { return this->check; }
     PlyrClr whoCkmt() const { return this->chkmte; }
     PlyrClr whoSurr() const { return this->surndr; }
     PlyrClr whoExit() const { return this->exitGme; }
-
-    Player *getWhte() const { return this->white; }
-    Player *getBlck() const { return this->black; }
-
+    Player *getPlyr(PlyrClr) const;
+    Coord gtKngPs(PlyrClr) const;
     bool isStlm() const { return this->stlemte; }
     bool isDedPs() const { return this->deadPos; }
 
@@ -81,8 +81,9 @@ public:
     void setCkmt(const PlyrClr who) { this->chkmte = who; }
     void setSurr(const PlyrClr who) { this->surndr = who; }
     void setExit(const PlyrClr who) { this->exitGme = who; }
-
     void setStlm(const bool isStlm) { this->stlemte = isStlm; }
+
+    void stKngPs(PlyrClr, const Coord &);
 
     /*
      * Operator Overloads
@@ -126,7 +127,7 @@ public:
      * King move does not need interpose mode because:
      * 1. A piece cannot interpose between adjacent pieces
      */
-    Array *kingMov(bool, const Coord &, PlyrClr = PlyrClr::NONE);
+    Array kingMov(bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
     /*
      * These Functions have three modes
@@ -136,16 +137,16 @@ public:
      *
      * Returns: Array of all piece positions that can reach the initial location
      */
-    Array *lineMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
+    Array lineMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
-    Array *diagMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
+    Array diagMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
-    Array *knitMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
+    Array knitMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
-    Array *pawnMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
+    Array pawnMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
-    Array *pthMov(bool, bool, const Coord &, PlyrClr, const PieceID [2], const Coord [], size_t);
-    Array *specMov(bool, bool, const Coord &, PlyrClr, PieceID, const Coord [], size_t);
+    Array pthMov(bool, bool, const Coord &, PlyrClr, const PieceID [2], const Coord [], size_t);
+    Array specMov(bool, bool, const Coord &, PlyrClr, PieceID, const Coord [], size_t);
 
     // Target & Interpose modes not needed, castling only applies to the king
     void castle(const Coord &, Array *);
@@ -190,7 +191,7 @@ public:
 
     Array *sfeMves(const Coord &);
 
-    bool stlmte(const PlyrClr &);
+    void chkStlm();
 
     /*
      * Calculates a straight line path between two points. Bounds default to exclusive.
@@ -227,10 +228,5 @@ public:
      */
     ~Board();
 };
-
-/*
- * Printing
- */
-void clrScrn();
 
 #endif
