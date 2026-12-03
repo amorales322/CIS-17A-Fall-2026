@@ -9,16 +9,12 @@
 #include <iostream> // Input Output Library
 #include <fstream>  // File Stream Library
 #include <string>   // String Library
-#include <cstring>  // C String Library
-#include <climits>  // C Numeric Limits Library
 using namespace std;
 
 // User Libraries
-// Contains Function Prototypes
 #include "Array/Array.h"
 #include "Board/Board.h"
 #include "Coord/Coord.h"
-#include "FileUtil/fileUtil.h"
 #include "Piece/Piece.h"
 #include "Piece/PieceID.h"
 #include "Player/Player.h"
@@ -138,7 +134,8 @@ int main(int argc, char **argv) {
             if (!board->isDedPs()) {
                 whoTurn = board->whosTrn();
                 if (board->whoChk() == whoTurn) {
-                    vldMves = board->sfeMves(board->gtKngPs(board->whoChk()), whoChk);
+                    // Todo: Fix to account for piece interposing
+                    *vldMves = board->sfeMves(board->gtKngPs(board->whoChk()), whoChk);
 
                     // If no safe spaces remain after this elimination process ends, the game ends
                     if (vldMves->empty())
@@ -180,7 +177,7 @@ int main(int argc, char **argv) {
                                 }
                             } else {
                                 // While the target location is not the valid location the interposing piece can move to
-                                while (whereTo != (*iPosePs)[canIPos->search(tgtPce)]) {
+                                while (whereTo != *(*iPosePs)[canIPos->search(tgtPce)]) {
                                     cout << "Cannot move your " << board->getName(tgtPce) << " here, enter new spot to move your " << board->getName(tgtPce) << " to: ";
                                     cin >> whereTo;
                                 }
@@ -205,23 +202,23 @@ int main(int argc, char **argv) {
                             if (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2}) {
                                 switch (board->getPce(tgtPce)->pceType()) {
                                     case PieceID::KING:
-                                        vldMves = board->sfeMves(tgtPce);
+                                        *vldMves = board->sfeMves(tgtPce);
                                         break;
                                     case PieceID::QUEEN:
-                                        board->lineMov(false, false, tgtPce);
-                                        board->diagMov(false, false, tgtPce);
+                                        vldMves->push_back(board->lineMov(false, false, tgtPce));
+                                        vldMves->push_back(board->diagMov(false, false, tgtPce));
                                         break;
                                     case PieceID::ROOK:
-                                        board->lineMov(false, false, tgtPce);
+                                        vldMves->push_back(board->lineMov(false, false, tgtPce));
                                         break;
                                     case PieceID::BISHOP:
-                                        board->diagMov(false, false, tgtPce);
+                                        vldMves->push_back(board->diagMov(false, false, tgtPce));
                                         break;
                                     case PieceID::KNIGHT:
-                                        board->knitMov(false, false, tgtPce);
+                                        vldMves->push_back(board->knitMov(false, false, tgtPce));
                                         break;
                                     case PieceID::PAWN:
-                                        board->pawnMov(false, false, tgtPce);
+                                        vldMves->push_back(board->pawnMov(false, false, tgtPce));
                                         break;
                                 }
                                 if (vldMves->empty())

@@ -53,7 +53,7 @@ public:
     /*
      * Deallocator
      */
-    ~Player() { delete []this->name; }
+    ~Player() { delete this->name; }
 };
 
 /*

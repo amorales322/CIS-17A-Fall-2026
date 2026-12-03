@@ -37,23 +37,28 @@ ostream &operator<<(ostream &out, const Coord &coord) {
     return out;
 }
 
-istream &operator>>(istream &in, Coord *const coord) {
+ostream &operator<<(ostream &out, const Coord *coord) {
+    out << static_cast<char>(coord->col + 64) << static_cast<char>(coord->row + 48);
+    return out;
+}
+
+istream &operator>>(istream &in, Coord &coord) {
     string input{};
     in >> input;
 
     if (input == "-1") {
-        coord->row = -1;
-        coord->col = -1;
+        coord.setRow(-1);
+        coord.setCol(-1);
         return in;
     }
     if (input == "-2") {
-        coord->row = -2;
-        coord->col = -2;
+        coord.setRow(-2);
+        coord.setCol(-2);
         return in;
     }
     if (input.length() == 2 && toupper(input[0]) <= 'H' && toupper(input[0]) >= 'A' && input[1] <= '8' && input[1] >= '1') {
-        coord->row = static_cast<char>(input[1] - 48);
-        coord->col = static_cast<char>(toupper(input[0]) - 64);
+        coord.setRow(static_cast<char>(input[1] - 48));
+        coord.setCol(static_cast<char>(toupper(input[0]) - 64));
         return in;
     }
 

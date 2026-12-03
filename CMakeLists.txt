@@ -11,4 +11,5 @@ add_executable(CIS_17A_Fall_2026 Project/Project2/main.cpp
         Project/Project2/Piece/Piece.cpp
         Project/Project2/Player/Player.cpp
         Project/Project2/FileUtil/FilUtil.cpp
-        Project/Project2/Screen/Screen.cpp)
+        Project/Project2/Screen/Screen.cpp
+        Project/Project2/ASCII/ASCII.cpp)

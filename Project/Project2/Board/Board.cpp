@@ -39,7 +39,6 @@ void Board::dealloc(Piece ***pceArry) {
             delete pceArry[row][col];
         delete []pceArry[row];
     }
-    delete []pceArry;
 }
 
 Piece ***Board::alocPce() {
@@ -159,11 +158,10 @@ fstream &operator>>(fstream &file, Board *const board) {
     read(file, board->deadPos);
     board->board = board->alocEmp();
 
-    for (size_t row{0}; row < Board::VERTSZE; row++) {
-        board->board[row] = new Piece *[Board::HORZNSZ];
+    for (size_t row{0}; row < Board::VERTSZE; row++)
         for (size_t col{0}; col < Board::HORZNSZ; col++)
             file >> board->board[row][col];
-    }
+
 
     file >> board->wKngPos;
     file >> board->bKngPos;
@@ -242,9 +240,6 @@ bool Board::isOOB(const size_t row, const size_t col) const {
 Board::~Board() {
     dealloc(this->board);
     delete []this->board;
-
-    delete this->white;
-    delete this->black;
 }
 
 
@@ -257,7 +252,7 @@ Board::~Board() {
  */
 // Used to calculate moves that have a path
 Array Board::pthMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player, const PieceID pceType[2], const Coord offsets[], const size_t nOffset) {
-    Array data{};
+    Array data;
     Piece *initPce{this->getPce(initPos)};
     Coord fnlPos;
     Piece *tgtPce;
@@ -284,7 +279,7 @@ Array Board::pthMov(const bool tgtMode, const bool intrpse, const Coord &initPos
 
 // Used to calculate moves that have a specific set of moves
 Array Board::specMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player, const PieceID pceType, const Coord offsets[], const size_t nOffset) {
-    Array data{};
+    Array data;
     Piece *initPce{this->getPce(initPos)};
     Piece *tgtPce;
     Coord fnlPos;
@@ -436,17 +431,17 @@ bool Board::pceIntr(const Coord &kingPos, const Coord &enmyPos, Array *const pce
     if (!unObPth(kingPos, enmyPos))
         return false;
 
-    Array *path{calcPth(kingPos, enmyPos)};
-    for (size_t i{0}; i < path->size(); i++) {
+    Array path{calcPth(kingPos, enmyPos)};
+    for (size_t i{0}; i < path.size(); i++) {
         size_t initSze{pceLoc->size()};
-        pceLoc->push_back(lineMov(true, true, *(*path)[i], player));
-        pceLoc->push_back(diagMov(true, true, *(*path)[i], player));
-        pceLoc->push_back(pawnMov(true, true, *(*path)[i], player));
+        pceLoc->push_back(lineMov(true, true, *path[i], player));
+        pceLoc->push_back(diagMov(true, true, *path[i], player));
+        pceLoc->push_back(pawnMov(true, true, *path[i], player));
 
         // Interposing pieces were found
         if (pceLoc->size() > initSze)
             for (size_t j{0}; j < pceLoc->size() - initSze; j++)
-                toWhere->push_back((*path)[i]);
+                toWhere->push_back(path[i]);
     }
 
     return !pceLoc->empty();
@@ -467,7 +462,7 @@ bool Board::sfeSpce(const Coord &tgtPos, const PlyrClr &player) {
     return sfeSpce(tgtPos, false, &posData, player);
 }
 
-Array *Board::sfeMves(const Coord &kingPos, Array *const whoChk) {
+Array Board::sfeMves(const Coord &kingPos, Array *const whoChk) {
     Array vldMves;
     Piece *kingPce{this->getPce(kingPos)};
 
@@ -485,10 +480,10 @@ Array *Board::sfeMves(const Coord &kingPos, Array *const whoChk) {
         if (!sfeSpce(*vldMves[0], kingPce->whosPce()))
             vldMves.remove(0);
     }
-    return &vldMves;
+    return vldMves;
 }
 
-Array *Board::sfeMves(const Coord &kingPos) {
+Array Board::sfeMves(const Coord &kingPos) {
     Array whoChk;
     return sfeMves(kingPos, &whoChk);
 }
@@ -498,8 +493,8 @@ void Board::chkStlm() {
     Array vldMves;
     Piece *curPce;
 
-    for (size_t row{1}; row < this->getVtSz() - 1; row++) {
-        for (size_t col{1}; col < this->getHrSz() - 1; col++) {
+    for (size_t row{1}; row < Board::VERTSZE - 1; row++) {
+        for (size_t col{1}; col < Board::HORZNSZ - 1; col++) {
             curCord = Coord{static_cast<char>(row), static_cast<char>(col)};
             curPce = this->getPce(curCord);
             if (curPce->whosPce() == this->whoTurn) {
@@ -534,7 +529,7 @@ void Board::chkStlm() {
     this->stlemte = true;
 }
 
-Array *Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBnds) {
+Array Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBnds) {
     Array path;
 
     if (initPos != tgtPos) {
@@ -575,7 +570,7 @@ Array *Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incB
                 path.push_back(end);
         }
     }
-    return &path;
+    return path;
 }
 
 Coord Board::walkPth(const Coord &initPos, const char rowOfst, const char colOfst) {

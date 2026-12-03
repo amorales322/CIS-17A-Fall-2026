@@ -24,7 +24,7 @@ private:
     // Utility Memory Allocator/Deallocator/Copy/Resize Functions
     static Coord **alloc(size_t);
     static void dealloc(Coord **, size_t);
-    static Coord **copy(const Coord *const*, size_t);
+    static Coord **newCopy(const Array &);
     void resize(size_t);
 
 public:
@@ -33,7 +33,7 @@ public:
      */
     Array() : data{alloc(DEFSIZE)}, capcty{DEFSIZE}, sze{0} {}
     Array(size_t);
-    Array(const Array *toCopy) : data{copy(toCopy->data, toCopy->capcity())}, capcty{toCopy->capcity()}, sze{toCopy->size()} {}
+    Array(const Array *toCopy) : data{newCopy(*toCopy)}, capcty{toCopy->capcity()}, sze{toCopy->size()} {}
 
     /*
      * Getters
@@ -50,6 +50,8 @@ public:
     Coord *operator[](size_t) const;
 
     Array &operator=(const Array *);
+
+    Array &operator=(const Array &);
 
     friend ostream &operator<<(ostream &, const Array *);
 

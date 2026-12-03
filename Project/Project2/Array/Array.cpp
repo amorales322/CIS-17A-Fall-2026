@@ -28,10 +28,10 @@ void Array::dealloc(Coord **array, const size_t s) {
     delete []array;
 }
 
-Coord **Array::copy(const Coord *const *const toCopy, const size_t s) {
-    Coord **cpy = alloc(s);
-    for (size_t i{0}; i < s; ++i)
-        cpy[i] = new Coord(toCopy[i]);
+Coord **Array::newCopy(const Array &a) {
+    Coord **cpy = alloc(a.capcity());
+    for (size_t i{0}; i < a.size(); ++i)
+        cpy[i] = new Coord{a[i]};
     return cpy;
 }
 
@@ -64,11 +64,17 @@ Coord *Array::operator[](const size_t i) const {
 }
 
 Array &Array::operator=(const Array *toAssign) {
+    return *this = *toAssign;
+}
+
+Array &Array::operator=(const Array &toCopy) {
+    if (this == &toCopy)
+        return *this;
     dealloc(this->data, this->size());
 
-    this->data = copy(toAssign->data, toAssign->capcity());
-    this->capcty = toAssign->capcity();
-    this->sze = toAssign->size();
+    this->data = newCopy(toCopy);
+    this->capcty = toCopy.capcity();
+    this->sze = toCopy.size();
 
     return *this;
 }
@@ -139,7 +145,7 @@ void Array::clear() {
 int Array::search(const Coord &target) const {
     if (!this->empty())
         for (size_t i{0}; i < this->size(); ++i)
-            if (this->data[i] == &target)
+            if (this->data[i] == target)
                 return i;
 
     return -1;

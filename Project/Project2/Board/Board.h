@@ -187,9 +187,9 @@ public:
      *
      * Returns: Array of safe spaces a king can move to, or an empty array if none exist
      */
-    Array *sfeMves(const Coord &, Array *);
+    Array sfeMves(const Coord &, Array *);
 
-    Array *sfeMves(const Coord &);
+    Array sfeMves(const Coord &);
 
     void chkStlm();
 
@@ -198,7 +198,7 @@ public:
      *
      * Returns: Empty array if there is no straight line path between the two points, or an array of all points along the path.
      */
-    Array *calcPth(const Coord &, const Coord &, bool = false);
+    Array calcPth(const Coord &, const Coord &, bool = false);
 
     Coord walkPth(const Coord &, char, char);
 

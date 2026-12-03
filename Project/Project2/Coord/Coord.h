@@ -54,17 +54,14 @@ public:
      */
     // File Stream Insertion/Extraction Operator Overloads
     friend fstream &operator<<(fstream &, Coord &);
-    friend fstream &operator<<(fstream &file, const Coord *coord) { return file << coord; }
 
     friend fstream &operator>>(fstream &, Coord &);
-    friend fstream &operator>>(fstream &file, const Coord *coord) { return file >> coord; }
 
     // Stream Insertion/Extraction Operator Overloads
     friend ostream &operator<<(ostream &, const Coord &);
-    friend ostream &operator<<(ostream &out, const Coord *coord) { return out << coord; }
+    friend ostream &operator<<(ostream &out, const Coord *coord);
 
-    friend istream &operator>>(istream &, Coord *);
-    friend istream &operator>>(istream &in, Coord &coord) { return in >> &coord; }
+    friend istream &operator>>(istream &, Coord &);
 
     // Arithmetic Operator Overloads
     friend Coord operator+(const Coord &a, const Coord &b) { return {static_cast<char>(a.row + b.row), static_cast<char>(a.col + b.col)}; }
@@ -76,6 +73,7 @@ public:
     // Compariosn Operaetor Overloads
     friend bool operator<=(const Coord &a, const Coord &b) { return a.row <= b.row && a.col <= b.col; }
     friend bool operator==(const Coord &a, const Coord &b) { return a.row == b.row && a.col == b.col; }
+    friend bool operator==(const Coord *a, const Coord &b) { return *a == b; }
     friend bool operator!=(const Coord &a, const Coord &b) { return !(a == b); }
 };
 
