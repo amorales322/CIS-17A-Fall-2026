@@ -40,6 +40,8 @@ public:
 
     void setFstM(const bool isFstMv) { fstMove = isFstMv; }
 
+    const char *getName(bool = false) const;
+
     /*
      * Operator Overloads
      */

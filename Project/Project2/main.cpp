@@ -120,10 +120,8 @@ int main(int argc, char **argv) {
     PlyrClr whoTurn;
 
     // Map/Process the Inputs -> Outputs
-    if (inpt) {
-        cout << board->getPlyr(PlyrClr::WHITE) << '\n';
-        cout << board->getPlyr(PlyrClr::BLACK) << '\n';
-    }
+    if (inpt)
+        cout << board->getPlyr(PlyrClr::WHITE) << '\n' << board->getPlyr(PlyrClr::BLACK) << '\n';
     do {
         /*
          * Main Game Loop
@@ -131,6 +129,7 @@ int main(int argc, char **argv) {
         do {
             display->drawBrd();
             board->chkDPos();
+
             if (!board->isDedPs()) {
                 whoTurn = board->whosTrn();
                 if (board->whoChk() == whoTurn) {
@@ -159,7 +158,7 @@ int main(int argc, char **argv) {
                         // Get Piece to Move
                         cout << board->getPlyr(whoTurn)->getName() << ", your king is in check! Enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
                         cin >> tgtPce;
-                        while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && !board->vldMove(tgtPce, canMove)) {
+                        while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && canMove->search(tgtPce) == -1) {
                             cout << "Invalid selection, select a new piece to move: ";
                             cin >> tgtPce;
                         }
@@ -167,18 +166,20 @@ int main(int argc, char **argv) {
                             /*
                              * Get where to move piece
                              */
-                            cout << "Where would you like to move your " << board->getName(tgtPce) << " to: ";
+                            cout << "Where would you like to move your " << board->getPce(tgtPce)->getName() << " to: ";
                             cin >> whereTo;
                             // If king is selected
                             if (canMove->search(tgtPce) == 0) {
-                                while (!board->vldMove(whereTo, vldMves)) {
-                                    cout << "Cannot move your " << board->getName(tgtPce) << " here, enter new spot to move your " << board->getName(tgtPce) << " to: ";
+                                while (vldMves->search(whereTo) == -1) {
+                                    cout << "Cannot move your " << board->getPce(tgtPce)->getName() << " here, enter new spot to move your " << board->getPce(tgtPce)->getName() <<
+                                            " to: ";
                                     cin >> whereTo;
                                 }
                             } else {
                                 // While the target location is not the valid location the interposing piece can move to
                                 while (whereTo != *(*iPosePs)[canIPos->search(tgtPce)]) {
-                                    cout << "Cannot move your " << board->getName(tgtPce) << " here, enter new spot to move your " << board->getName(tgtPce) << " to: ";
+                                    cout << "Cannot move your " << board->getPce(tgtPce)->getName() << " here, enter new spot to move your " << board->getPce(tgtPce)->getName() <<
+                                            " to: ";
                                     cin >> whereTo;
                                 }
                             }
@@ -205,21 +206,23 @@ int main(int argc, char **argv) {
                                         *vldMves = board->sfeMves(tgtPce);
                                         break;
                                     case PieceID::QUEEN:
-                                        vldMves->push_back(board->lineMov(false, false, tgtPce));
+                                        *vldMves = board->lineMov(false, false, tgtPce);
                                         vldMves->push_back(board->diagMov(false, false, tgtPce));
                                         break;
                                     case PieceID::ROOK:
-                                        vldMves->push_back(board->lineMov(false, false, tgtPce));
+                                        *vldMves = board->lineMov(false, false, tgtPce);
                                         break;
                                     case PieceID::BISHOP:
-                                        vldMves->push_back(board->diagMov(false, false, tgtPce));
+                                        *vldMves = board->diagMov(false, false, tgtPce);
                                         break;
                                     case PieceID::KNIGHT:
-                                        vldMves->push_back(board->knitMov(false, false, tgtPce));
+                                        *vldMves = board->knitMov(false, false, tgtPce);
                                         break;
                                     case PieceID::PAWN:
-                                        vldMves->push_back(board->pawnMov(false, false, tgtPce));
+                                        *vldMves = board->pawnMov(false, false, tgtPce);
                                         break;
+                                    default:
+                                        cout << "Error.\n";
                                 }
                                 if (vldMves->empty())
                                     cout << "This piece cannot move anywhere at the moment, enter a new piece you would like to move: ";
@@ -232,10 +235,11 @@ int main(int argc, char **argv) {
                         } while (vldMves->empty() && board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE);
 
                         if (board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE) {
-                            cout << "Where would you like to move your " << board->getName(tgtPce) << " to (Can move to: " << vldMves << "): ";
+                            cout << "Where would you like to move your " << board->getPce(tgtPce)->getName() << " to (Can move to: " << vldMves << "): ";
                             cin >> whereTo;
-                            while (!board->vldMove(whereTo, vldMves)) {
-                                cout << "Cannot move your " << board->getName(tgtPce) << " here, enter new spot to move your " << board->getName(tgtPce) << " to: ";
+                            while (vldMves->search(whereTo) == -1) {
+                                cout << "Cannot move your " << board->getPce(tgtPce)->getName() << " here, enter new spot to move your " << board->getPce(tgtPce)->getName() <<
+                                        " to: ";
                                 cin >> whereTo;
                             }
                         }
@@ -243,12 +247,12 @@ int main(int argc, char **argv) {
                 }
 
                 if (board->whoCkmt() == PlyrClr::NONE && !board->isStlm() && board->whoSurr() == PlyrClr::NONE && board->whoExit() == PlyrClr::NONE) {
-                    board->getPce(tgtPce)->setFstM(false);
                     if (board->getPce(tgtPce)->pceType() == PieceID::KING)
                         board->stKngPs(whoTurn, whereTo);
 
                     if (board->getPce(tgtPce)->pceType() == PieceID::PAWN && (whereTo.getRow() == 1 || whereTo.getRow() == 8))
                         board->getPce(tgtPce)->pmtePce();
+
                     board->mvePce(tgtPce, whereTo);
 
                     if (whoTurn == PlyrClr::WHITE) {

@@ -10,38 +10,36 @@
 /*
  * Utility Allocator/Deallocator Functions
  */
-Piece ***Board::alocNul() {
-    Piece ***pceArry = new Piece **[VERTSZE];
-    for (size_t row{0}; row < VERTSZE; row++) {
-        pceArry[row] = new Piece *[HORZNSZ];
-        for (size_t col{0}; col < HORZNSZ; col++)
+static Piece ***alocNul() {
+    Piece ***pceArry = new Piece **[Board::getVtSz()];
+    for (size_t row{0}; row < Board::getVtSz(); row++) {
+        pceArry[row] = new Piece *[Board::getHrSz()];
+        for (size_t col{0}; col < Board::getHrSz(); col++)
             pceArry[row][col] = nullptr;
     }
 
     return pceArry;
 }
 
-Piece ***Board::alocEmp(Piece ***pceArry) {
+static void alocEmp(Piece ***pceArry) {
     if (pceArry == nullptr)
-        pceArry = this->alocNul();
+        pceArry = alocNul();
 
-    for (size_t row{0}; row < VERTSZE; row++)
-        for (size_t col{0}; col < HORZNSZ; col++)
+    for (size_t row{0}; row < Board::getVtSz(); row++)
+        for (size_t col{0}; col < Board::getHrSz(); col++)
             if (pceArry[row][col] == nullptr)
                 pceArry[row][col] = new Piece{};
-
-    return pceArry;
 }
 
-void Board::dealloc(Piece ***pceArry) {
-    for (size_t row{0}; row < VERTSZE; row++) {
-        for (size_t col{0}; col < HORZNSZ; col++)
+static void dealloc(Piece ***pceArry) {
+    for (size_t row{0}; row < Board::getVtSz(); row++) {
+        for (size_t col{0}; col < Board::getHrSz(); col++)
             delete pceArry[row][col];
         delete []pceArry[row];
     }
 }
 
-Piece ***Board::alocPce() {
+static Piece ***alocPce() {
     // Allocate memory for board array
     Piece ***pceArry = alocNul();
 
@@ -94,29 +92,13 @@ Piece ***Board::alocPce() {
     pceArry[8][7] = new Piece(PlyrClr::WHITE, PieceID::KNIGHT);
 
     // Allocate remaining blank spaces with empty pieces
-    this->alocEmp(pceArry);
+    alocEmp(pceArry);
 
     return pceArry;
 }
 
-Player *Board::getPlyr(const PlyrClr who) const {
-    if (who == PlyrClr::WHITE)
-        return this->white;
-    return this->black;
-}
-
-Coord Board::gtKngPs(const PlyrClr who) const {
-    if (who == PlyrClr::WHITE)
-        return this->wKngPos;
-    return this->bKngPos;
-}
-
-void Board::stKngPs(const PlyrClr who, const Coord &newPos) {
-    if (who == PlyrClr::WHITE)
-        this->wKngPos = newPos;
-    else
-        this->bKngPos = newPos;
-}
+Board::Board(Player *white, Player *black) : whoTurn{PlyrClr::WHITE}, check{PlyrClr::NONE}, chkmte{PlyrClr::NONE}, surndr{PlyrClr::NONE}, exitGme{PlyrClr::NONE}, stlemte{false},
+                                      deadPos{false}, board{alocPce()}, white{white}, black{black}, wKngPos{Coord{8, 5}}, bKngPos{Coord{1, 5}} {}
 
 fstream &operator<<(fstream &file, Board *const board) {
     // Save Game Data
@@ -156,7 +138,7 @@ fstream &operator>>(fstream &file, Board *const board) {
     read(file, board->surndr);
     read(file, board->stlemte);
     read(file, board->deadPos);
-    board->board = board->alocEmp();
+    alocEmp(board->board);
 
     for (size_t row{0}; row < Board::VERTSZE; row++)
         for (size_t col{0}; col < Board::HORZNSZ; col++)
@@ -172,7 +154,7 @@ fstream &operator>>(fstream &file, Board *const board) {
 void Board::rstBrd() {
     dealloc(this->board);
     delete []this->board;
-    this->board = this->alocPce();
+    this->board = alocPce();
 
     this->wKngPos = Coord{8, 5};
     this->bKngPos = Coord{1, 5};
@@ -193,25 +175,19 @@ void Board::mvePce(const Coord &a, const Coord &b) {
 
     if (!pceB->isEmpty()) {
         if (pceA->whosPce() == PlyrClr::WHITE)
-            cout << this->white->getName() << " has captured " << this->black->getName() << "'s " << this->getName(b) << "!\n";
+            cout << this->white->getName() << " has captured " << this->black->getName() << "'s " << this->getPce(b)->getName() << "!\n";
         else
-            cout << this->black->getName() << " has captured " << this->white->getName() << "'s " << this->getName(b) << "!\n";
+            cout << this->black->getName() << " has captured " << this->white->getName() << "'s " << this->getPce(b)->getName() << "!\n";
 
         delete this->board[b.getRow()][b.getCol()];
         this->board[b.getRow()][b.getCol()] = new Piece{};
         pceB = getPce(b);
     }
 
+    pceA->setFstM(false);
+
     this->board[a.getRow()][a.getCol()] = pceB;
     this->board[b.getRow()][b.getCol()] = tmp;
-}
-
-const char *Board::getName(const size_t row, const size_t col, const bool captlze) const {
-    static const char *PCENME_U[7] = {"N/A", "King", "Queen", "Rook", "Bishop", "Knight", "Pawn"};
-    static const char *PCENME_L[7] = {"N/A", "king", "queen", "rook", "bishop", "knight", "pawn"};
-    if (captlze)
-        return PCENME_U[static_cast<size_t>(this->getPce(row, col)->pceType())];
-    return PCENME_L[static_cast<size_t>(this->getPce(row, col)->pceType())];
 }
 
 void Board::chkDPos() {
@@ -228,20 +204,6 @@ void Board::chkDPos() {
 
     this->deadPos = true;
 }
-
-bool Board::isOOB(const Coord &coord) const {
-    return isOOB(coord.getRow(), coord.getCol());
-}
-
-bool Board::isOOB(const size_t row, const size_t col) const {
-    return row < 1 || row > 8 || col < 1 || col > 8;
-}
-
-Board::~Board() {
-    dealloc(this->board);
-    delete []this->board;
-}
-
 
 /*
  * Move Calculation Functions
@@ -262,7 +224,7 @@ Array Board::pthMov(const bool tgtMode, const bool intrpse, const Coord &initPos
         if (!tgtMode)
             data.push_back(calcPth(initPos, fnlPos));
 
-        if (!this->isOOB(fnlPos)) {
+        if (!fnlPos.isOOB()) {
             tgtPce = this->getPce(fnlPos);
             if (tgtMode) {
                 if (tgtChk(intrpse, initPce, tgtPce, player) && (tgtPce->pceType() == pceType[0] || tgtPce->pceType() == pceType[1]))
@@ -287,7 +249,7 @@ Array Board::specMov(const bool tgtMode, const bool intrpse, const Coord &initPo
     for (size_t i{0}; i < nOffset; i++) {
         fnlPos = initPos + offsets[i];
 
-        if (!this->isOOB(fnlPos)) {
+        if (!fnlPos.isOOB()) {
             tgtPce = this->getPce(fnlPos);
             if (tgtMode) {
                 if (tgtChk(intrpse, initPce, tgtPce, player) && tgtPce->pceType() == pceType)
@@ -359,7 +321,7 @@ Array Board::pawnMov(const bool tgtMode, const bool intrpse, const Coord &initPo
         for (size_t i{start}; i < end; i++) {
             fnlPos = initPos + offsets[i];
 
-            if (!this->isOOB(fnlPos)) {
+            if (!fnlPos.isOOB()) {
                 tgtPce = this->getPce(fnlPos);
                 if (tgtChk(intrpse, initPce, tgtPce, player) && tgtPce->pceType() == PieceID::PAWN) {
                     if (intrpse) {
@@ -403,8 +365,9 @@ Array Board::pawnMov(const bool tgtMode, const bool intrpse, const Coord &initPo
     return data;
 }
 
-void Board::castle(const Coord &initPos, Array *const data) {
+Array Board::castle(const Coord &initPos) {
     static const Coord offsets[] = {Coord{8, 1}, Coord{8, 3}, Coord{8, 8}, Coord{8, 7}, Coord{1, 1}, Coord{1, 3}, Coord{1, 8}, Coord{1, 7}};
+    Array data;
     Piece *initPce{this->getPce(initPos)};
     Piece *tgtPce;
     size_t start;
@@ -417,9 +380,10 @@ void Board::castle(const Coord &initPos, Array *const data) {
         for (size_t i{start}; i < end; i += 2) {
             tgtPce = this->getPce(offsets[i]);
             if (tgtPce->pceType() == PieceID::ROOK && tgtPce->isFstMv() && sfeSpce(offsets[i + 1], initPce->whosPce()) && unObPth(initPos, offsets[i]))
-                data->push_back(&offsets[i + 1]);
+                data.push_back(&offsets[i + 1]);
         }
     }
+    return data;
 }
 
 bool Board::pceIntr(const Coord &kingPos, const Coord &enmyPos, Array *const pceLoc, Array *const toWhere, const PlyrClr &player) {
@@ -556,17 +520,17 @@ Array Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBn
             incAmt = Coord{1, 0};
         }
         if (incAmt.getRow() != CHAR_MIN) {
-            if (incBnds && !this->isOOB(start))
+            if (incBnds && !start.isOOB())
                 path.push_back(start);
 
             curPos = start + incAmt;
 
-            while (!this->isOOB(curPos) && curPos != end && this->getPce(curPos)->isEmpty()) {
+            while (!curPos.isOOB() && curPos != end && this->getPce(curPos)->isEmpty()) {
                 path.push_back(curPos);
                 curPos += incAmt;
             }
 
-            if (incBnds && !this->isOOB(end))
+            if (incBnds && !end.isOOB())
                 path.push_back(end);
         }
     }
@@ -578,7 +542,7 @@ Coord Board::walkPth(const Coord &initPos, const char rowOfst, const char colOfs
 
     do {
         curPos += Coord{rowOfst, colOfst};
-    } while (!this->isOOB(curPos) && this->getPce(curPos)->isEmpty());
+    } while (!curPos.isOOB() && this->getPce(curPos)->isEmpty());
 
     return curPos;
 }
@@ -603,16 +567,9 @@ bool Board::unObPth(const Coord &initPos, const Coord &tgtPos) {
     return false;
 }
 
-bool Board::vldMove(const Coord &target, const Array *const vldMves) {
-    for (size_t i{0}; i < vldMves->size(); i++)
-        if (*(*vldMves)[i] == target)
-            return true;
-    return false;
-}
-
 bool Board::vldPcMv(const Piece *const init, const Coord &curPos) {
     Piece *tgt{this->getPce(curPos)};
-    return !this->isOOB(curPos) && (tgt->isEmpty() || tgt->whosPce() != init->whosPce());
+    return !curPos.isOOB() && (tgt->isEmpty() || tgt->whosPce() != init->whosPce());
 }
 
 bool Board::tgtChk(const bool intrpse, const Piece *const init, const Piece *const tgt, const PlyrClr &player) {
@@ -631,4 +588,9 @@ bool Board::tgtChk(const bool intrpse, const Piece *const init, const Piece *con
     if (intrpse)
         return !tgt->isEmpty() && init->isEmpty() && tgt->whosPce() == player;
     return !tgt->isEmpty() && tgt->whosPce() != player;
+}
+
+Board::~Board() {
+    dealloc(this->board);
+    delete []this->board;
 }

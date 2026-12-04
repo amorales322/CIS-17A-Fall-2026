@@ -40,25 +40,13 @@ private:
     static const unsigned char VERTSZE{10};
     static const unsigned char HORZNSZ{10};
 
-    /*
-     * Utility Allocator/Deallocator Functions
-     */
-    Piece ***alocNul();
-
-    Piece ***alocEmp(Piece *** = nullptr);
-
-    void dealloc(Piece ***);
-
-    Piece ***alocPce();
-
 public:
     /*
      * Constructor
      */
     Board() = delete;
 
-    Board(Player *white, Player *black) : whoTurn{PlyrClr::WHITE}, check{PlyrClr::NONE}, chkmte{PlyrClr::NONE}, surndr{PlyrClr::NONE}, exitGme{PlyrClr::NONE}, stlemte{false},
-                                          deadPos{false}, board{this->alocPce()}, white{white}, black{black}, wKngPos{Coord{8, 5}}, bKngPos{Coord{1, 5}} {}
+    Board(Player *, Player *);
 
     /*
      * Getters/Setters
@@ -71,10 +59,12 @@ public:
     PlyrClr whoCkmt() const { return this->chkmte; }
     PlyrClr whoSurr() const { return this->surndr; }
     PlyrClr whoExit() const { return this->exitGme; }
-    Player *getPlyr(PlyrClr) const;
-    Coord gtKngPs(PlyrClr) const;
     bool isStlm() const { return this->stlemte; }
     bool isDedPs() const { return this->deadPos; }
+
+    Player *getPlyr(const PlyrClr who) const { return who == PlyrClr::WHITE ? this->white : this->black; }
+    Coord gtKngPs(const PlyrClr who) const { return who == PlyrClr::WHITE ? this->wKngPos : this->bKngPos; }
+
 
     void setTrn(const PlyrClr who) { this->whoTurn = who; }
     void setChk(const PlyrClr who) { this->check = who; }
@@ -82,8 +72,7 @@ public:
     void setSurr(const PlyrClr who) { this->surndr = who; }
     void setExit(const PlyrClr who) { this->exitGme = who; }
     void setStlm(const bool isStlm) { this->stlemte = isStlm; }
-
-    void stKngPs(PlyrClr, const Coord &);
+    void stKngPs(const PlyrClr who, const Coord &newPos) { (who == PlyrClr::WHITE ? this->wKngPos : this->bKngPos) = newPos; };
 
     /*
      * Operator Overloads
@@ -99,35 +88,19 @@ public:
      */
     void rstBrd();
 
-    Piece *getPce(const Coord &coord) const { return getPce(coord.getRow(), coord.getCol()); }
+    Piece *getPce(const Coord &coord) { return getPce(coord.getRow(), coord.getCol()); }
     Piece *getPce(const size_t row, const size_t col) const { return this->board[row][col]; }
 
     void mvePce(const Coord &, const Coord &);
-
-    const char *getName(const Coord &coord, const bool captlze = false) const { return getName(coord.getRow(), coord.getCol(), captlze); }
-
-    const char *getName(size_t, size_t, bool = false) const;
 
     // Checking for Dead Position
     void chkDPos();
 
     /*
-     * Move Validation Functions
-     */
-    bool isOOB(const Coord &) const;
-
-    bool isOOB(size_t, size_t) const;
-
-    /*
      * Move Calculation Functions
      */
-
-    /*
-     * Returns an array of all positions the piece can move to
-     * King move does not need interpose mode because:
-     * 1. A piece cannot interpose between adjacent pieces
-     */
-    Array kingMov(bool, const Coord &, PlyrClr = PlyrClr::NONE);
+    Array pthMov(bool, bool, const Coord &, PlyrClr, const PieceID [2], const Coord [], size_t);
+    Array specMov(bool, bool, const Coord &, PlyrClr, PieceID, const Coord [], size_t);
 
     /*
      * These Functions have three modes
@@ -137,19 +110,14 @@ public:
      *
      * Returns: Array of all piece positions that can reach the initial location
      */
+    Array kingMov(bool, const Coord &, PlyrClr = PlyrClr::NONE);
     Array lineMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
-
     Array diagMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
-
     Array knitMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
 
     Array pawnMov(bool, bool, const Coord &, PlyrClr = PlyrClr::NONE);
-
-    Array pthMov(bool, bool, const Coord &, PlyrClr, const PieceID [2], const Coord [], size_t);
-    Array specMov(bool, bool, const Coord &, PlyrClr, PieceID, const Coord [], size_t);
-
     // Target & Interpose modes not needed, castling only applies to the king
-    void castle(const Coord &, Array *);
+    Array castle(const Coord &);
 
     /*
      * Walks the path between the king piece and the checking piece, checks if any piece can interpose between the two pieces, and saves the location(s) of the pieces
@@ -207,11 +175,6 @@ public:
      * Determines if the direct path between two points is a straight line and if there is no obstructions along the path
      */
     bool unObPth(const Coord &, const Coord &);
-
-    /*
-     * Checks a specific move against an array of valid positions to move to.
-     */
-    bool vldMove(const Coord &, const Array *);
 
     /*
      * Checks if a piece can move to a new position.

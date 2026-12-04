@@ -14,6 +14,10 @@
 #include <cctype>   // Character Handling Library
 using namespace std;
 
+#include "../Piece/PieceID.h"
+#include "../Piece/Piece.h"
+#include "../Player/Player.h"
+
 class Coord {
 private:
     char row;
@@ -39,15 +43,19 @@ public:
      * Getters
      */
     char getRow() const { return this->row; }
-
     char getCol() const { return this->col; }
 
     /*
      * Setters
      */
     void setRow(char newRow) { this->row = newRow; }
-
     void setCol(char newCol) { this->col = newCol; }
+
+    /*
+     * Utility Functions
+     */
+
+    bool isOOB() const { return this->row < 1 || this->row > 8 || this->col < 1 || this->col > 8; }
 
     /*
      * Operator Overloads

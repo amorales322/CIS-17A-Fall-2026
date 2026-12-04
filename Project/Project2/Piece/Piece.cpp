@@ -6,6 +6,14 @@
  */
 
 #include "Piece.h"
+    
+const char *Piece::getName(const bool captlze) const {
+    static const char *PCENME_U[7] = {"N/A", "King", "Queen", "Rook", "Bishop", "Knight", "Pawn"};
+    static const char *PCENME_L[7] = {"N/A", "king", "queen", "rook", "bishop", "knight", "pawn"};
+    if (captlze)
+        return PCENME_U[static_cast<size_t>(this->pceType())];
+    return PCENME_L[static_cast<size_t>(this->pceType())];
+}
 
 fstream &operator<<(fstream &file, Piece *const piece) {
     file.write(reinterpret_cast<char *>(piece), sizeof(Piece));
