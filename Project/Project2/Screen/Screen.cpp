@@ -91,12 +91,13 @@ void Screen::drawBrd() {
         "                        +-----------------------+-----------------------+-----------------------+-----------------------+-----------------------+-----------------------+-----------------------+-----------------------+\n"
     };
 
-    cout << "\n\n" << this->brdRef->getPlyr(PlyrClr::BLACK)->getName() << "\n\n";
+    // Player 2 Name
+    drwName(this->brdRef->getPlyr(PlyrClr::BLACK)->getName());
 
     // Draw column letters
-    for (size_t cRow{0}; cRow < Board::getVtSz() - 1; cRow++) {
+    for (size_t cRow{2}; cRow < Board::getVtSz() - 1; cRow++) {
         for (size_t bCol{0}; bCol < Board::getHrSz() - 1; bCol++)
-            cout << drwAlNm(static_cast<char>(bCol + 64), cRow) << (bCol < Board::getHrSz() - 2 ? "" : "\n") << flush;
+            cout << drwAlNm(static_cast<char>(bCol + 64), cRow, 24) << (bCol < Board::getHrSz() - 2 ? "" : "\n");
     }
 
     // Draw Board
@@ -105,12 +106,14 @@ void Screen::drawBrd() {
         cout << celBrdr;
         for (size_t cellRow{0}; cellRow < 11; cellRow++) {
             // Draw row number
-            cout << drwAlNm(static_cast<char>(bRow + 48), cellRow);
+            cout << drwAlNm(static_cast<char>(bRow + 48), cellRow , 24);
             // Draw cells
             for (size_t col{1}; col < Board::getHrSz() - 1; col++)
                 cout << this->drawPce(bRow, col, cellRow) << (col < Board::getHrSz() - 2 ? "" : "|\n");
         }
     }
     // Draw bottom of board
-    cout << celBrdr << "\n" << this->brdRef->getPlyr(PlyrClr::WHITE)->getName() << "\n\n";
+    cout << celBrdr << "\n";
+    drwName(this->brdRef->getPlyr(PlyrClr::WHITE)->getName());
+    // Player 1 Name
 }

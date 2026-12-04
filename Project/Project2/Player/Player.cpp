@@ -40,12 +40,12 @@ ostream &operator<<(ostream &out, const Player *const player) {
 char *getName(const size_t plrNum) {
     string input;
     bool vldInpt;
-    cout << "Player " << plrNum << ", enter your name (a-z, A-Z, and space only): ";
+    cout << "Player " << plrNum << ", enter your name (alhpabetic characters only): ";
     do {
         getline(cin, input);
         vldInpt = true;
         for (size_t i{0}; i < input.length(); i++)
-            if (!(toupper(input[i]) >= 65 && toupper(input[i]) <= 90) && input[i] != 32)
+            if (!(toupper(input[i]) >= 65 && toupper(input[i]) <= 90))
                 vldInpt = false;
 
         if (!vldInpt)

@@ -82,7 +82,7 @@ Array &Array::operator=(const Array &toCopy) {
 ostream &operator<<(ostream &out, const Array *array) {
     if (!array->empty())
         for (size_t i{0}; i < array->size(); ++i)
-            out << array->data[i] << (i < array->size() - 1 ? " " : "");
+            out << array->data[i] << (i < array->size() - 1 ? ", " : "");
     else
         out << "None";
     return out;
