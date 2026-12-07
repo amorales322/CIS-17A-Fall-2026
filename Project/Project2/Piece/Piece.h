@@ -8,51 +8,62 @@
 #ifndef PIECE_H
 #define PIECE_H
 
-#include "PieceID.h"
-#include "../Player/PlyrClr.h"
-
 #include <fstream>  // File Stream Library
 #include <iostream> // Input Output Library
 using namespace std;
 
+#include "PieceID.h"
+#include "../Player/PlyrClr.h"
+#include "../Coord/Coord.h"
+#include "../Array/Array.h"
+
 class Piece {
-private:
+protected:
     PieceID pieceID;
-    bool empty;
     PlyrClr pceClr;
     bool fstMove;
+    Coord loc;
 
 public:
     /*
      * Allocators
      */
-    Piece() : pieceID{PieceID::EMPTY}, empty{true}, pceClr{PlyrClr::NONE}, fstMove{true} {}
 
-    Piece(const PlyrClr pceClr, const PieceID pieceID) : pieceID{pieceID}, empty{false}, pceClr{pceClr}, fstMove{true} {}
+    Piece(const PlyrClr pceClr, const PieceID pieceID, const char row, const char col) : pieceID{pieceID}, pceClr{pceClr}, fstMove{true}, loc{Coord{row, col}} {}
 
     /*
      * Getters/Setters
      */
-    bool isEmpty() const { return empty; }
     PieceID pceType() const { return pieceID; }
     PlyrClr whosPce() const { return pceClr; }
     bool isFstMv() const { return fstMove; }
+    Coord getLoc() const { return loc; }
 
     void setFstM(const bool isFstMv) { fstMove = isFstMv; }
+    void setLoc(const Coord &l) { this->loc = l; }
 
     const char *getName(bool = false) const;
 
     /*
      * Operator Overloads
      */
+    // Todo: Rewrite to account for coord
     friend fstream &operator<<(fstream &, Piece *);
 
+    // Todo: Rewrite to account for coord
     friend fstream &operator>>(fstream &, Piece *);
+
+    /*
+     * Abstract Piece Drawing Function
+     */
+    virtual char *drawPce(size_t) = 0;
 
     /*
      * Miscellaneous Functions
      */
     void pmtePce();
+
+    virtual ~Piece() = default;
 };
 
 #endif

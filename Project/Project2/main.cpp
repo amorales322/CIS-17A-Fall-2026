@@ -196,7 +196,7 @@ int main(int argc, char **argv) {
                         cout << board->getPlyr(whoTurn)->getName() << ", enter which piece you would like to move (-1 to surrender, -2 to save & quit): ";
                         do {
                             cin >> tgtPce;
-                            while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && (board->getPce(tgtPce)->isEmpty() || board->getPce(tgtPce)->whosPce() != whoTurn)) {
+                            while (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2} && (board->getPce(tgtPce) == nullptr || board->getPce(tgtPce)->whosPce() != whoTurn)) {
                                 cout << "Invalid selection, enter a new piece that you would like to move: ";
                                 cin >> tgtPce;
                             }

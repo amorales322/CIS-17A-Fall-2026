@@ -15,7 +15,6 @@
 using namespace std;
 
 #include "../Piece/PieceID.h"
-#include "../Piece/Piece.h"
 #include "../Player/Player.h"
 
 class Coord {
@@ -44,6 +43,9 @@ public:
      */
     char getRow() const { return this->row; }
     char getCol() const { return this->col; }
+
+    bool cellClr() const { return (this->col + this->row - 1) % 2 != 0; }
+    static bool cellClr(const size_t row, const size_t col) { return (col + row - 1) % 2 != 0; }
 
     /*
      * Setters

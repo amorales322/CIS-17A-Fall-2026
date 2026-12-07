@@ -7,6 +7,13 @@
 
 #include "Board.h"
 
+#include "../Piece/Bishop/Bishop.h"
+#include "../Piece/Pawn/Pawn.h"
+#include "../Piece/King/King.h"
+#include "../Piece/Knight/Knight.h"
+#include "../Piece/Queen/Queen.h"
+#include "../Piece/Rook/Rook.h"
+
 /*
  * Utility Allocator/Deallocator Functions
  */
@@ -21,20 +28,11 @@ static Piece ***alocNul() {
     return pceArry;
 }
 
-static void alocEmp(Piece ***pceArry) {
-    if (pceArry == nullptr)
-        pceArry = alocNul();
-
-    for (size_t row{0}; row < Board::getVtSz(); row++)
-        for (size_t col{0}; col < Board::getHrSz(); col++)
-            if (pceArry[row][col] == nullptr)
-                pceArry[row][col] = new Piece{};
-}
-
 static void dealloc(Piece ***pceArry) {
     for (size_t row{0}; row < Board::getVtSz(); row++) {
         for (size_t col{0}; col < Board::getHrSz(); col++)
-            delete pceArry[row][col];
+            if (pceArry[row][col] != nullptr)
+                delete pceArry[row][col];
         delete []pceArry[row];
     }
 }
@@ -43,62 +41,37 @@ static Piece ***alocPce() {
     // Allocate memory for board array
     Piece ***pceArry = alocNul();
 
-    /*
-     *  Pawn Initialization
-     */
-    for (size_t col{1}; col < 9; col++) {
-        pceArry[2][col] = new Piece(PlyrClr::BLACK, PieceID::PAWN);
-        pceArry[7][col] = new Piece(PlyrClr::WHITE, PieceID::PAWN);
+    for (char col{1}; col < 9; col++) {
+        pceArry[2][col] = new Pawn{PlyrClr::BLACK, 2, col};
+        pceArry[7][col] = new Pawn(PlyrClr::WHITE, 7, col);
     }
 
-    /*
-    *  King Initialization
-    */
-    pceArry[1][5] = new Piece(PlyrClr::BLACK, PieceID::KING);
-    pceArry[8][5] = new Piece(PlyrClr::WHITE, PieceID::KING);
+    pceArry[1][5] = new King{PlyrClr::BLACK, 1, 5};
+    pceArry[8][5] = new King{PlyrClr::WHITE, 8, 5};
 
-    /*
-    *  Queen Initialization
-    */
-    pceArry[1][4] = new Piece(PlyrClr::BLACK, PieceID::QUEEN);
-    pceArry[8][4] = new Piece(PlyrClr::WHITE, PieceID::QUEEN);
+    pceArry[1][4] = new Queen{PlyrClr::BLACK, 1, 4};
+    pceArry[8][4] = new Queen{PlyrClr::WHITE, 8, 4};
 
-    /*
-    *  Rook Initialization
-    */
-    pceArry[1][1] = new Piece(PlyrClr::BLACK, PieceID::ROOK);
-    pceArry[1][8] = new Piece(PlyrClr::BLACK, PieceID::ROOK);
+    pceArry[1][1] = new Rook(PlyrClr::BLACK, 1, 1);
+    pceArry[1][8] = new Rook(PlyrClr::BLACK, 1, 8);
+    pceArry[8][1] = new Rook{PlyrClr::WHITE, 8, 1};
+    pceArry[8][8] = new Rook{PlyrClr::WHITE, 8, 8};
 
-    pceArry[8][1] = new Piece(PlyrClr::WHITE, PieceID::ROOK);
-    pceArry[8][8] = new Piece(PlyrClr::WHITE, PieceID::ROOK);
+    pceArry[1][3] = new Bishop{PlyrClr::BLACK, 1, 3};
+    pceArry[1][6] = new Bishop{PlyrClr::BLACK, 1, 6};
+    pceArry[8][3] = new Bishop{PlyrClr::WHITE, 8, 3};
+    pceArry[8][6] = new Bishop{PlyrClr::WHITE, 8, 6};
 
-    /*
-    *  Bishop Initialization
-    */
-    pceArry[1][3] = new Piece(PlyrClr::BLACK, PieceID::BISHOP);
-    pceArry[1][6] = new Piece(PlyrClr::BLACK, PieceID::BISHOP);
-
-    pceArry[8][3] = new Piece(PlyrClr::WHITE, PieceID::BISHOP);
-    pceArry[8][6] = new Piece(PlyrClr::WHITE, PieceID::BISHOP);
-
-
-    /*
-    *  Knight Initialization
-    */
-    pceArry[1][2] = new Piece(PlyrClr::BLACK, PieceID::KNIGHT);
-    pceArry[1][7] = new Piece(PlyrClr::BLACK, PieceID::KNIGHT);
-
-    pceArry[8][2] = new Piece(PlyrClr::WHITE, PieceID::KNIGHT);
-    pceArry[8][7] = new Piece(PlyrClr::WHITE, PieceID::KNIGHT);
-
-    // Allocate remaining blank spaces with empty pieces
-    alocEmp(pceArry);
+    pceArry[1][2] = new Knight{PlyrClr::BLACK, 1, 2};
+    pceArry[1][7] = new Knight{PlyrClr::BLACK, 1, 7};
+    pceArry[8][2] = new Knight{PlyrClr::WHITE, 8, 2};
+    pceArry[8][7] = new Knight{PlyrClr::WHITE, 8, 7};
 
     return pceArry;
 }
 
 Board::Board(Player *white, Player *black) : whoTurn{PlyrClr::WHITE}, check{PlyrClr::NONE}, chkmte{PlyrClr::NONE}, surndr{PlyrClr::NONE}, exitGme{PlyrClr::NONE}, stlemte{false},
-                                      deadPos{false}, board{alocPce()}, white{white}, black{black}, wKngPos{Coord{8, 5}}, bKngPos{Coord{1, 5}} {}
+                                             deadPos{false}, board{alocPce()}, white{white}, black{black}, wKngPos{Coord{8, 5}}, bKngPos{Coord{1, 5}} {}
 
 fstream &operator<<(fstream &file, Board *const board) {
     // Save Game Data
@@ -112,6 +85,7 @@ fstream &operator<<(fstream &file, Board *const board) {
 
     for (size_t row{0}; row < Board::VERTSZE; row++)
         for (size_t col{0}; col < Board::HORZNSZ; col++)
+            // Todo: Rewrite to account for different piece classes
             file << board->board[row][col];
 
     file << board->wKngPos;
@@ -138,7 +112,8 @@ fstream &operator>>(fstream &file, Board *const board) {
     read(file, board->surndr);
     read(file, board->stlemte);
     read(file, board->deadPos);
-    alocEmp(board->board);
+    // Todo: Fix to account for different piece classes
+    // alocEmp(board->board);
 
     for (size_t row{0}; row < Board::VERTSZE; row++)
         for (size_t col{0}; col < Board::HORZNSZ; col++)
@@ -173,21 +148,21 @@ void Board::mvePce(const Coord &a, const Coord &b) {
     Piece *pceB{getPce(b)};
     Piece *tmp{pceA};
 
-    if (!pceB->isEmpty()) {
+    if (pceB != nullptr) {
         if (pceA->whosPce() == PlyrClr::WHITE)
-            cout << this->white->getName() << " has captured " << this->black->getName() << "'s " << this->getPce(b)->getName() << "!\n";
+            cout << this->white->getName() << " has captured " << this->black->getName() << "'s " << pceB->getName() << "!\n";
         else
-            cout << this->black->getName() << " has captured " << this->white->getName() << "'s " << this->getPce(b)->getName() << "!\n";
+            cout << this->black->getName() << " has captured " << this->white->getName() << "'s " << pceB->getName() << "!\n";
 
         delete this->board[b.getRow()][b.getCol()];
-        this->board[b.getRow()][b.getCol()] = new Piece{};
-        pceB = getPce(b);
+        this->board[b.getRow()][b.getCol()] = nullptr;
     }
 
     pceA->setFstM(false);
+    pceA->setLoc(b);
 
-    this->board[a.getRow()][a.getCol()] = pceB;
-    this->board[b.getRow()][b.getCol()] = tmp;
+    this->board[b.getRow()][b.getCol()] = pceA;
+    this->board[a.getRow()][a.getCol()] = nullptr;
 }
 
 void Board::chkDPos() {
@@ -350,11 +325,11 @@ Array Board::pawnMov(const bool tgtMode, const bool intrpse, const Coord &initPo
                 tgtPce = this->getPce(fnlPos);
                 // If checking diagonals
                 if (i >= diagSta && i < diagSta + 2) {
-                    if (!tgtPce->isEmpty() && tgtPce->whosPce() != initPce->whosPce())
+                    if (tgtPce != nullptr && tgtPce->whosPce() != initPce->whosPce())
                         data.push_back(fnlPos);
                 } else if (i >= strStrt && i < strEnd) {
                     // If checking straight line paths
-                    if (tgtPce->isEmpty())
+                    if (tgtPce == nullptr)
                         data.push_back(fnlPos);
                 } else
                 // Normal Checks
@@ -461,7 +436,7 @@ void Board::chkStlm() {
         for (size_t col{1}; col < Board::HORZNSZ - 1; col++) {
             curCord = Coord{static_cast<char>(row), static_cast<char>(col)};
             curPce = this->getPce(curCord);
-            if (curPce->whosPce() == this->whoTurn) {
+            if (curPce != nullptr && curPce->whosPce() == this->whoTurn) {
                 switch (curPce->pceType()) {
                     case PieceID::KING:
                         vldMves = sfeMves(curCord);
@@ -525,7 +500,7 @@ Array Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBn
 
             curPos = start + incAmt;
 
-            while (!curPos.isOOB() && curPos != end && this->getPce(curPos)->isEmpty()) {
+            while (!curPos.isOOB() && curPos != end && this->getPce(curPos) == nullptr) {
                 path.push_back(curPos);
                 curPos += incAmt;
             }
@@ -542,7 +517,7 @@ Coord Board::walkPth(const Coord &initPos, const char rowOfst, const char colOfs
 
     do {
         curPos += Coord{rowOfst, colOfst};
-    } while (!curPos.isOOB() && this->getPce(curPos)->isEmpty());
+    } while (!curPos.isOOB() && this->getPce(curPos) == nullptr);
 
     return curPos;
 }
@@ -569,7 +544,7 @@ bool Board::unObPth(const Coord &initPos, const Coord &tgtPos) {
 
 bool Board::vldPcMv(const Piece *const init, const Coord &curPos) {
     Piece *tgt{this->getPce(curPos)};
-    return !curPos.isOOB() && (tgt->isEmpty() || tgt->whosPce() != init->whosPce());
+    return !curPos.isOOB() && (tgt == nullptr || tgt->whosPce() != init->whosPce());
 }
 
 bool Board::tgtChk(const bool intrpse, const Piece *const init, const Piece *const tgt, const PlyrClr &player) {
@@ -586,8 +561,8 @@ bool Board::tgtChk(const bool intrpse, const Piece *const init, const Piece *con
      * 2. The target space must be an enemy piece
      */
     if (intrpse)
-        return !tgt->isEmpty() && init->isEmpty() && tgt->whosPce() == player;
-    return !tgt->isEmpty() && tgt->whosPce() != player;
+        return tgt != nullptr && init == nullptr && tgt->whosPce() == player;
+    return tgt != nullptr && tgt->whosPce() != player;
 }
 
 Board::~Board() {

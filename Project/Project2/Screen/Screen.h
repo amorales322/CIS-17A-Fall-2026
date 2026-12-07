@@ -22,18 +22,6 @@ private:
 
     Screen(Board *board) : brdRef{board} {};
 
-    /*
-     * Piece Drawing Functions
-     */
-    char *drwKing(bool, size_t, const PlyrClr &);
-    char *drwQuen(bool, size_t, const PlyrClr &);
-    char *drwRook(bool, size_t, const PlyrClr &);
-    char *drwBshp(bool, size_t, const PlyrClr &);
-    char *drwKnit(bool, size_t, const PlyrClr &);
-    char *drwPawn(bool, size_t, const PlyrClr &);
-
-    char *drawPce(size_t, size_t, size_t);
-
 public:
     // Make singleton class, delete constuctor and implicit copy assignment operator overload
     Screen(Screen *) = delete;

@@ -89,7 +89,10 @@ public:
     void rstBrd();
 
     Piece *getPce(const Coord &coord) { return getPce(coord.getRow(), coord.getCol()); }
-    Piece *getPce(const size_t row, const size_t col) const { return this->board[row][col]; }
+
+    Piece *getPce(const size_t row, const size_t col) const {
+        return this->board[row][col] != nullptr ? this->board[row][col] : nullptr;
+    }
 
     void mvePce(const Coord &, const Coord &);
 
