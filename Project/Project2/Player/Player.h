@@ -11,10 +11,7 @@
 #include <fstream>  // File Stream Library
 #include <iostream> // Input Output Library
 #include <string>   // String Library
-#include <cstring>  // C String Library
 using namespace std;
-
-#include "../FileUtil/fileUtil.h"
 
 class Player {
 private:

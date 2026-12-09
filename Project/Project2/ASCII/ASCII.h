@@ -8,9 +8,7 @@
 #ifndef ASCII_H
 #define ASCII_H
 
-#include <cctype>   // Character Handling Library
-#include <cstring>  // C String Library
-#include <iostream> // Input Output Library
+#include <cstddef> // C Standard Definitions Library
 using namespace std;
 
 /*

@@ -8,14 +8,10 @@
 #ifndef COORD_H
 #define COORD_H
 
+#include <climits>  // C Numeric Limits Library
 #include <fstream>  // File Handling Library
 #include <iostream> // Input Output Library
-#include <climits>  // C Numeric Limits Library
-#include <cctype>   // Character Handling Library
 using namespace std;
-
-#include "../Piece/PieceID.h"
-#include "../Player/Player.h"
 
 class Coord {
 private:
@@ -23,7 +19,7 @@ private:
     char col;
 
     // File writer/reader utility functions
-    char *recast(Coord &data) { return reinterpret_cast<char *>(&data); }
+    static char *recast(Coord &data) { return reinterpret_cast<char *>(&data); }
 
     void read(fstream &file) { file.read(recast(*this), sizeof(*this)); }
 
@@ -33,10 +29,10 @@ public:
     /*
      * Constructors
      */
-    Coord();
-    Coord(char, char);
-    Coord(const Coord *);
-    Coord(const Coord &);
+    Coord() : row{CHAR_MIN}, col{CHAR_MIN} {}
+    Coord(const char row, const char col) : row{row}, col{col} {}
+    Coord(const Coord *const toCopy) : row{toCopy->row}, col{toCopy->col} {}
+    Coord(const Coord &toCopy) = default;
 
     /*
      * Getters
@@ -50,19 +46,13 @@ public:
     /*
      * Setters
      */
-    void setRow(char newRow) { this->row = newRow; }
-    void setCol(char newCol) { this->col = newCol; }
+    void setRow(const char newRow) { this->row = newRow; }
+    void setCol(const char newCol) { this->col = newCol; }
 
     /*
      * Utility Functions
      */
     bool isOOB() const { return this->row < 1 || this->row > 8 || this->col < 1 || this->col > 8; }
-
-    /*
-     * Path Calcuation Functions
-     */
-    Coord walkPth(char, char);
-
 
     /*
      * Operator Overloads

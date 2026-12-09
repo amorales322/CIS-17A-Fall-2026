@@ -8,14 +8,10 @@
 #ifndef BOARD_H
 #define BOARD_H
 
-#include <climits> // C Numeric Limits Library
-
-
+#include "../Array/Array.h"
+#include "../Coord/Coord.h"
 #include "../Player/Player.h"
 #include "../Player/PlyrClr.h"
-#include "../Coord/Coord.h"
-#include "../FileUtil/fileUtil.h"
-#include "../Array/Array.h"
 
 // Forward Declaration
 class Piece;
@@ -68,7 +64,6 @@ public:
     Player *getPlyr(const PlyrClr who) const { return who == PlyrClr::WHITE ? this->white : this->black; }
     Coord gtKngPs(const PlyrClr who) const { return who == PlyrClr::WHITE ? this->wKngPos : this->bKngPos; }
 
-
     void setTrn(const PlyrClr who) { this->whoTurn = who; }
     void setChk(const PlyrClr who) { this->check = who; }
     void setCkmt(const PlyrClr who) { this->chkmte = who; }
@@ -81,10 +76,7 @@ public:
      * Operator Overloads
      */
     friend fstream &operator<<(fstream &, Board *);
-
     friend fstream &operator>>(fstream &, Board *);
-
-    friend ostream &operator<<(ostream &, Board *);
 
     /*
      * Piece Functions
@@ -95,9 +87,9 @@ public:
         return this->board[row][col] != nullptr ? this->board[row][col] : nullptr;
     }
 
-    void mvePce(const Coord &, const Coord &);
+    void mvePce(const Coord &, const Coord &) const;
 
-    void pmtePce(const Coord &);
+    void pmtePce(const Coord &) const;
 
 
     /*
@@ -117,9 +109,7 @@ public:
 
     Coord walkPth(const Coord &, char, char) const;
 
-    /*
-     * Determines if the direct path between two points is a straight line and if there is no obstructions along the path
-     */
+    // Determines if the direct path between two points is a straight line and if there is no obstructions along the path
     bool unObPth(const Coord &, const Coord &) const;
 
 

@@ -7,21 +7,8 @@
 
 #include "Coord.h"
 
-/*
- * Constructors
- */
-
-Coord::Coord() : row{CHAR_MIN}, col{CHAR_MIN} {}
-
-Coord::Coord(const char row, const char col) : row{row}, col{col} {}
-
-Coord::Coord(const Coord &toCopy) = default;
-
-Coord::Coord(const Coord *const toCopy) : row{toCopy->row}, col{toCopy->col} {}
-
-/*
- * Path Calculation Functions
- */
+#include <cctype>   // C Character Handling Library
+using namespace std;
 
 /*
  * Operator Overloads

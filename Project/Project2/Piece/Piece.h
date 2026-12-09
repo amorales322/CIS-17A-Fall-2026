@@ -10,14 +10,15 @@
 
 #include <fstream>  // File Stream Library
 #include <iostream> // Input Output Library
+#include <iterator> // Iterator Library (for size function)
 using namespace std;
 
 #include "PieceID.h"
-#include "../Player/PlyrClr.h"
-#include "../Coord/Coord.h"
 #include "../Array/Array.h"
 #include "../ASCII/ASCII.h"
 #include "../Board/Board.h"
+#include "../Coord/Coord.h"
+#include "../Player/PlyrClr.h"
 
 // Forward Declaration
 class Board;
@@ -63,7 +64,7 @@ protected:
     bool sfeSpce(const Board *, bool, Array *) const;
 
     bool vldMove(const Board *, const Coord &) const;
-    bool tgtChk(bool, const Piece *, PlyrClr) const;
+    static bool tgtChk(bool, const Piece *, PlyrClr);
 
 public:
     /*
@@ -81,10 +82,7 @@ public:
     Coord getLoc() const { return loc; }
     const char *getName(bool = false) const;
 
-    void updLoc(const Coord &l) {
-        this->loc = l;
-        this->fstMove = false;
-    }
+    void updLoc(const Coord &);
 
     /*
      * Operator Overloads

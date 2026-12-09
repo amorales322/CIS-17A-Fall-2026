@@ -7,6 +7,11 @@
 
 #include "ASCII.h"
 
+#include <cctype>   // Character Handling Library
+#include <cstring>  // C String Library
+#include <iostream> // Input Output Library
+using namespace std;
+
 /*
  * Utility Functions
  */
@@ -40,13 +45,13 @@ char *columRw(const char *content, const bool lghtCel, size_t w, const bool bord
     static const unsigned char width{25};
     static char buffer[width];
 
-    size_t contWth{strlen(content)};
+    const size_t contWth{strlen(content)};
 
     if (w < contWth + 3)
         w = contWth + 3;
 
-    size_t remWdth{w - contWth - 1};
-    size_t lftWdth{clcLftW(remWdth)};
+    const size_t remWdth{w - contWth - 1};
+    const size_t lftWdth{clcLftW(remWdth)};
 
     buffer[0] = border ? '|' : ' ';
     // https://en.cppreference.com/cpp/string/byte/memset
@@ -62,7 +67,7 @@ char *columRw(const char *content, const bool lghtCel, size_t w, const bool bord
     return buffer;
 }
 
-static char *drASCII(const char *letter[], const size_t row, size_t width) {
+static char *drASCII(const char *letter[], const size_t row, const size_t width) {
     if (row >= 3 && row <= 7)
         return columRw(letter[row - 3], false, width, false);
     return empSpce(width, false);
@@ -75,132 +80,132 @@ static char *drASCII(const char *letter[], const size_t row, size_t width) {
 
 static char *drawA(const size_t row, const size_t width) {
     static const char *LETTER[] = {"    _    ", "   / \\   ", "  / _ \\  ", " / ___ \\ ", "/_/   \\_\\"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawB(const size_t row, const size_t width) {
     static const char *LETTER[] = {" ____  ", "| __ ) ", "|  _ \\ ", "| |_) |", "|____/ "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawC(const size_t row, const size_t width) {
     static const char *LETTER[] = {"  ____ ", " / ___|", "| |    ", "| |___ ", " \\____|"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawD(const size_t row, const size_t width) {
     static const char *LETTER[] = {" ____  ", "|  _ \\ ", "| | | |", "| |_| |", "|____/ "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawE(const size_t row, const size_t width) {
     static const char *LETTER[] = {" _____ ", "| ____|", "|  _|  ", "| |___ ", "|_____|"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawF(const size_t row, const size_t width) {
     static const char *LETTER[] = {" _____ ", "|  ___|", "| |_   ", "|  _|  ", "|_|    "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawG(const size_t row, const size_t width) {
     static const char *LETTER[] = {"  ____ ", " / ___|", "| |  _ ", "| |_| |", " \\____|"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawH(const size_t row, const size_t width) {
     static const char *LETTER[] = {" _   _ ", "| | | |", "| |_| |", "|  _  |", "|_| |_|"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawI(const size_t row, const size_t width) {
     static const char *LETTER[] = {" ___ ", "|_ _|", " | | ", " | | ", "|___|"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawJ(const size_t row, const size_t width) {
     static const char *LETTER[] = {"     _ ", "    | |", " _  | |", "| |_| |", " \\___/ "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawK(const size_t row, const size_t width) {
     static const char *LETTER[] = {" _  __", "| |/ /", "| ' / ", "| . \\ ", "|_|\\_\\"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawL(const size_t row, const size_t width) {
     static const char *LETTER[] = {"_      ", "| |    ", "| |    ", "| |___ ", "|_____|"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawM(const size_t row, const size_t width) {
     static const char *LETTER[] = {" __  __ ", "|  \\/  |", "| |\\/| |", "| |  | |", "|_|  |_|"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawN(const size_t row, const size_t width) {
     static const char *LETTER[] = {" _   _ ", "| \\ | |", "|  \\| |", "| |\\  |", "|_| \\_|"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawO(const size_t row, const size_t width) {
     static const char *LETTER[] = {"  ___  ", " / _ \\ ", "| | | |", "| |_| |", " \\___/ "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawP(const size_t row, const size_t width) {
     static const char *LETTER[] = {" ____  ", "|  _ \\ ", "| |_) |", "|  __/ ", "|_|    "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawQ(const size_t row, const size_t width) {
     static const char *LETTER[] = {"  ___  ", " / _ \\ ", "| | | |", "| |_| |", " \\__\\_\\"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawR(const size_t row, const size_t width) {
     static const char *LETTER[] = {" ____  ", "|  _ \\ ", "| |_) |", "|  _ < ", "|_| \\_\\"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawS(const size_t row, const size_t width) {
     static const char *LETTER[] = {" ____  ", "/ ___| ", "\\___ \\ ", " ___) |", "|____/ "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawT(const size_t row, const size_t width) {
     static const char *LETTER[] = {" _____ ", "|_   _|", "  | |  ", "  | |  ", "  |_|  "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawU(const size_t row, const size_t width) {
     static const char *LETTER[] = {" _   _ ", "| | | |", "| | | |", "| |_| |", " \\___/ "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawV(const size_t row, const size_t width) {
     static const char *LETTER[] = {"__     __", "\\ \\   / /", " \\ \\ / / ", "  \\ V /  ", "   \\_/   "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawW(const size_t row, const size_t width) {
     static const char *LETTER[] = {"__        __", "\\ \\      / /", " \\ \\ /\\ / / ", "  \\ V  V /  ", "   \\_/\\_/   "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawX(const size_t row, const size_t width) {
     static const char *LETTER[] = {"__  __", "\\ \\/ /", " \\  / ", " /  \\ ", "/_/\\_\\"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawY(const size_t row, const size_t width) {
     static const char *LETTER[] = {"__   __", "\\ \\ / /", " \\ V / ", "  | |  ", "  |_|  "};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 static char *drawZ(const size_t row, const size_t width) {
     static const char *LETTER[] = {" _____", "|__  /", "  / /", "/ /_ ", "/____|"};
-    return drASCII(LETTER, row, width);;
+    return drASCII(LETTER, row, width);
 }
 
 /*
@@ -333,9 +338,9 @@ char *drwAlNm(const char num, const size_t row, const size_t width) {
 }
 
 void drwName(const char *name) {
-    size_t len{strlen(name)};
+    const size_t len{strlen(name)};
 
     for (size_t cRow{2}; cRow < 9; cRow++)
         for (size_t bCol{0}; bCol < len; bCol++)
-            cout << drwAlNm(toupper(name[bCol]), cRow) << (bCol < len - 1 ? "" : "\n");
+            cout << drwAlNm(static_cast<char>(toupper(name[bCol])), cRow) << (bCol < len - 1 ? "" : "\n");
 }

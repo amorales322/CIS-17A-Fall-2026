@@ -19,7 +19,7 @@ private:
     unsigned int capcty;
     unsigned int sze;
 
-    static const size_t DEFSIZE = 15;
+    static const size_t DEFSIZE{15};
 
     // Utility Memory Allocator/Deallocator/Copy/Resize Functions
     static Coord **alloc(size_t);
@@ -39,9 +39,7 @@ public:
      * Getters
      */
     bool empty() const { return this->sze == 0; }
-
     unsigned int size() const { return this->sze; }
-
     unsigned int capcity() const { return this->capcty; }
 
     /*
@@ -50,7 +48,6 @@ public:
     Coord *operator[](size_t) const;
 
     Array &operator=(const Array *);
-
     Array &operator=(const Array &);
 
     friend ostream &operator<<(ostream &, const Array *);

@@ -6,8 +6,8 @@
  */
 
 // System Libraries
-#include <iostream> // Input Output Library
 #include <fstream>  // File Stream Library
+#include <iostream> // Input Output Library
 #include <string>   // String Library
 using namespace std;
 
@@ -15,6 +15,7 @@ using namespace std;
 #include "Array/Array.h"
 #include "Board/Board.h"
 #include "Coord/Coord.h"
+#include "FileUtil/fileUtil.h"
 #include "Piece/Piece.h"
 #include "Piece/PieceID.h"
 #include "Player/Player.h"
@@ -247,7 +248,7 @@ int main(int argc, char **argv) {
                     board->setTrn(whoTurn == PlyrClr::WHITE ? PlyrClr::BLACK : PlyrClr::WHITE);
                 }
             }
-            display->clrScrn();
+            Screen::clrScrn();
             canMove->clear();
             vldMves->clear();
             whoChk->clear();

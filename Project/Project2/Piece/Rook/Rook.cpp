@@ -15,10 +15,10 @@ static char *drwRook(const bool light, const size_t row, const PlyrClr &player) 
     return blnkRow(light);
 }
 
-char *Rook::drawPce(const size_t cellRow) const {
-    return drwRook(this->loc.cellClr(), cellRow, this->pceClr);
-}
-
 Array Rook::getMves(const Board *const board, const bool tgtMode, const bool intrpse, const PlyrClr player) const {
     return this->lineMov(board, tgtMode, intrpse, player);
+}
+
+char *Rook::drawPce(const size_t cellRow) const {
+    return drwRook(this->loc.cellClr(), cellRow, this->pceClr);
 }

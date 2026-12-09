@@ -6,13 +6,16 @@
  */
 
 #include "Board.h"
-
+#include "../FileUtil/fileUtil.h"
 #include "../Piece/Bishop/Bishop.h"
 #include "../Piece/King/King.h"
 #include "../Piece/Knight/Knight.h"
 #include "../Piece/Pawn/Pawn.h"
 #include "../Piece/Queen/Queen.h"
 #include "../Piece/Rook/Rook.h"
+
+#include <climits> // C Numeric Limits Library
+using namespace std;
 
 /*
  * Utility Allocator/Deallocator Functions
@@ -126,27 +129,9 @@ fstream &operator>>(fstream &file, Board *const board) {
     return file;
 }
 
-void Board::rstBrd() {
-    dealloc(this->board);
-    delete []this->board;
-    this->board = alocPce();
-
-    this->wKngPos = Coord{8, 5};
-    this->bKngPos = Coord{1, 5};
-
-    this->whoTurn = PlyrClr::WHITE;
-    this->check = PlyrClr::NONE;
-    this->chkmte = PlyrClr::NONE;
-    this->surndr = PlyrClr::NONE;
-    this->exitGme = PlyrClr::NONE;
-    this->stlemte = false;
-    this->deadPos = false;
-}
-
-void Board::mvePce(const Coord &a, const Coord &b) {
+void Board::mvePce(const Coord &a, const Coord &b) const {
     Piece *pceA{getPce(a)};
     Piece *pceB{getPce(b)};
-    Piece *tmp{pceA};
 
     if (pceB != nullptr) {
         if (pceA->whosPce() == PlyrClr::WHITE)
@@ -162,6 +147,37 @@ void Board::mvePce(const Coord &a, const Coord &b) {
 
     this->board[b.getRow()][b.getCol()] = pceA;
     this->board[a.getRow()][a.getCol()] = nullptr;
+}
+
+void Board::pmtePce(const Coord &pos) const {
+    const Piece *const toPmte{this->getPce(pos)};
+    const PlyrClr clr{toPmte->whosPce()};
+
+    string usrChce;
+    cout << "Your pawn is able to promote! Which piece would you like to promote it with\n";
+    cout << "1. Queen\n";
+    cout << "2. Rook\n";
+    cout << "3. Knight\n";
+    cout << "4. Bishop\n";
+
+    cout << "Enter Option: ";
+    cin >> usrChce;
+    while (usrChce != "Queen" && usrChce != "Rook" && usrChce != "Knight" && usrChce != "Bishop") {
+        cout << "Invalid choice, enter new choice: ";
+        cin >> usrChce;
+    }
+
+    delete this->board[pos.getRow()][pos.getCol()];
+    if (usrChce == "Queen")
+        this->board[pos.getRow()][pos.getCol()] = new Queen{clr, pos.getRow(), pos.getCol()};
+    else if (usrChce == "Rook")
+        this->board[pos.getRow()][pos.getCol()] = new Rook{clr, pos.getRow(), pos.getCol()};
+    else if (usrChce == "Knight")
+        this->board[pos.getRow()][pos.getCol()] = new Knight{clr, pos.getRow(), pos.getCol()};
+    else if (usrChce == "Bishop")
+        this->board[pos.getRow()][pos.getCol()] = new Bishop{clr, pos.getRow(), pos.getCol()};
+
+    this->board[pos.getRow()][pos.getCol()]->updLoc(pos);
 }
 
 void Board::chkDPos() {
@@ -180,16 +196,11 @@ void Board::chkDPos() {
 }
 
 void Board::chkStlm() {
-    Coord curCord;
-    Array vldMves;
-    Piece *curPce;
-
-    for (size_t row{1}; row < Board::VERTSZE - 1; row++) {
-        for (size_t col{1}; col < Board::HORZNSZ - 1; col++) {
-            curCord = Coord{static_cast<char>(row), static_cast<char>(col)};
-            curPce = this->getPce(curCord);
+    for (size_t row{1}; row < VERTSZE - 1; row++) {
+        for (size_t col{1}; col < HORZNSZ - 1; col++) {
+            const Piece *const curPce{this->getPce(row, col)};
             if (curPce != nullptr && curPce->whosPce() == this->whoTurn) {
-                vldMves = curPce->clcMves(this, false, false);
+                const Array vldMves{curPce->clcMves(this, false, false)};
                 if (!vldMves.empty()) {
                     this->stlemte = false;
                     return;
@@ -207,9 +218,7 @@ Array Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBn
     if (initPos != tgtPos) {
         Coord start;
         Coord end;
-
         Coord incAmt;
-        Coord curPos;
 
         if (abs(initPos.getRow() - tgtPos.getRow()) == abs(initPos.getCol() - tgtPos.getCol())) {
             // Diagonal Path
@@ -231,7 +240,7 @@ Array Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBn
             if (incBnds && !start.isOOB())
                 path.push_back(start);
 
-            curPos = start + incAmt;
+            Coord curPos{start + incAmt};
 
             while (!curPos.isOOB() && curPos != end && this->getPce(curPos) == nullptr) {
                 path.push_back(curPos);
@@ -261,13 +270,12 @@ bool Board::unObPth(const Coord &initPos, const Coord &tgtPos) const {
         return true;
 
     Coord start;
-    Coord end;
 
     if (abs(initPos.getRow() - tgtPos.getRow()) == abs(initPos.getCol() - tgtPos.getCol()))
         start = initPos.getRow() > tgtPos.getRow() ? tgtPos : initPos; // Diagonal Path
     else
         start = initPos.getRow() <= tgtPos.getRow() && initPos.getCol() <= tgtPos.getCol() ? initPos : tgtPos; // Vertical/Horizontal Path
-    end = start == initPos ? tgtPos : initPos;
+    const Coord end{start == initPos ? tgtPos : initPos};
 
     Array path{calcPth(initPos, tgtPos, true)};
     if (!path.empty())
@@ -275,35 +283,21 @@ bool Board::unObPth(const Coord &initPos, const Coord &tgtPos) const {
     return false;
 }
 
-void Board::pmtePce(const Coord &pos) {
-    Piece *toPmte{this->getPce(pos)};
-    PlyrClr clr{toPmte->whosPce()};
+void Board::rstBrd() {
+    dealloc(this->board);
+    delete []this->board;
+    this->board = alocPce();
 
-    string usrChce;
-    cout << "Your pawn is able to promote! Which piece would you like to promote it with\n";
-    cout << "1. Queen\n";
-    cout << "2. Rook\n";
-    cout << "3. Knight\n";
-    cout << "4. Bishop\n";
+    this->wKngPos = Coord{8, 5};
+    this->bKngPos = Coord{1, 5};
 
-    cout << "Enter Option: ";
-    cin >> usrChce;
-    while (usrChce != "Queen" && usrChce != "Rook" && usrChce != "Knight" && usrChce != "Bishop") {
-        cout << "Invalid choice, enter new choice: ";
-        cin >> usrChce;
-    }
-
-    delete this->board[pos.getRow()][pos.getCol()];
-    if (usrChce == "Queen")
-        this->board[pos.getRow()][pos.getCol()] = new Queen{clr, pos.getRow(), pos.getCol()};
-    else if (usrChce == "Rook")
-        this->board[pos.getRow()][pos.getCol()] = new Rook{clr, pos.getRow(), pos.getCol()};
-    else if (usrChce == "Knight")
-        this->board[pos.getRow()][pos.getCol()] = new Knight{clr, pos.getRow(), pos.getCol()};
-    else if (usrChce == "Bishop")
-        this->board[pos.getRow()][pos.getCol()] = new Bishop{clr, pos.getRow(), pos.getCol()};
-
-    this->board[pos.getRow()][pos.getCol()]->updLoc(pos);
+    this->whoTurn = PlyrClr::WHITE;
+    this->check = PlyrClr::NONE;
+    this->chkmte = PlyrClr::NONE;
+    this->surndr = PlyrClr::NONE;
+    this->exitGme = PlyrClr::NONE;
+    this->stlemte = false;
+    this->deadPos = false;
 }
 
 Board::~Board() {

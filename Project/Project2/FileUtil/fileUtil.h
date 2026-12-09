@@ -9,8 +9,6 @@
 #define FILEUTIL_H
 
 #include <fstream>  // File Stream Library
-#include <iostream> // Input Output Library
-#include <cstring>  // C String Library
 using namespace std;
 
 #include "../Player/PlyrClr.h"
@@ -55,6 +53,6 @@ void write(fstream &, const string &);
 
 char *read(fstream &);
 
-void write(fstream &, char *);
+void write(fstream &, const char *);
 
 #endif

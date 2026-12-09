@@ -93,7 +93,7 @@ ostream &operator<<(ostream &out, const Array *array) {
  */
 void Array::push_back(const Coord *const coord) {
     if (this->size() >= this->capcity())
-        this->resize(this->capcity() + Array::DEFSIZE);
+        this->resize(this->capcity() + DEFSIZE);
     this->data[this->sze++] = new Coord{coord};
 }
 

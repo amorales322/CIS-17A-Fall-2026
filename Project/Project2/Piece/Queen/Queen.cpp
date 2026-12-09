@@ -15,12 +15,12 @@ static char *drwQuen(const bool light, const size_t row, const PlyrClr &player) 
     return blnkRow(light);
 }
 
-char *Queen::drawPce(const size_t cellRow) const {
-    return drwQuen(this->loc.cellClr(), cellRow, this->pceClr);
-}
-
 Array Queen::getMves(const Board *const board, const bool tgtMode, const bool intrpse, const PlyrClr player) const {
     Array mves{this->lineMov(board, tgtMode, intrpse, player)};
     mves.push_back(this->diagMov(board, tgtMode, intrpse, player));
     return mves;
+}
+
+char *Queen::drawPce(const size_t cellRow) const {
+    return drwQuen(this->loc.cellClr(), cellRow, this->pceClr);
 }

@@ -7,6 +7,10 @@
 
 #include "fileUtil.h"
 
+#include <cstring>  // C String Library
+#include <iostream> // Input Output Library
+using namespace std;
+
 void opnFile(fstream &file, const string &filePth, const bool newFile) {
     if (newFile)
         file.open(filePth, ios::binary | ios::in | ios::out | ios::trunc);
@@ -76,13 +80,13 @@ void read(fstream &file, string &data) {
 }
 
 void write(fstream &file, const string &data) {
-    size_t nameLen{data.length()};
+    const size_t nameLen{data.length()};
     write(file, nameLen);
     file.write(data.data(), nameLen * sizeof(data[0]));
 }
 
 char *read(fstream &file) {
-    size_t nameLen{};
+    size_t nameLen;
     read(file, nameLen);
 
     char *data = new char[nameLen + 1];
@@ -91,8 +95,8 @@ char *read(fstream &file) {
     return data;
 }
 
-void write(fstream &file, char *data) {
-    size_t nameLen{strlen(data)};
+void write(fstream &file, const char * data) {
+    const size_t nameLen{strlen(data)};
 
     // Write length of name (Not including null terminator) and the name itself
     write(file, nameLen);

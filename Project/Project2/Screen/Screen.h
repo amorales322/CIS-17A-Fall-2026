@@ -13,7 +13,6 @@
 using namespace std;
 
 #include "../Board/Board.h"
-#include "../ASCII/ASCII.h"
 #include "../Piece/Piece.h"
 
 class Screen {
@@ -42,8 +41,8 @@ public:
     }
 
     // Board Drawing Functions
-    void drawBrd();
-    void clrScrn() { cout << "\033[H\033[2J"; }
+    void drawBrd() const;
+    static void clrScrn() { cout << "\033[H\033[2J"; }
 
     ~Screen() { delete scrnIns; }
 };

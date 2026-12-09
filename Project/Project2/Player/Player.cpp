@@ -6,6 +6,10 @@
  */
 
 #include "Player.h"
+#include "../FileUtil/fileUtil.h"
+
+#include <cstring>  // C String Library
+using namespace std;
 
 /*
  * Operator Overloads
@@ -37,27 +41,6 @@ ostream &operator<<(ostream &out, const Player *const player) {
 /*
  * Input Functions
  */
-char *getName(const size_t plrNum) {
-    string input;
-    bool vldInpt;
-    cout << "Player " << plrNum << ", enter your name (alhpabetic characters only): ";
-    do {
-        getline(cin, input);
-        vldInpt = true;
-        for (size_t i{0}; i < input.length(); i++)
-            if (!(toupper(input[i]) >= 65 && toupper(input[i]) <= 90))
-                vldInpt = false;
-
-        if (!vldInpt)
-            cout << "Invalid name, enter new name: ";
-    } while (!vldInpt);
-
-    char *name = new char[input.length() + 1];
-    strcpy(name, input.c_str());
-
-    return name;
-}
-
 bool getOpt() {
     char opt;
     cin >> opt;
@@ -82,4 +65,25 @@ const char *getFPth(const char *comp1, const char *comp2) {
     }
     cout << "Invalid file, enter new filename: ";
     return getFPth(comp1, comp2);
+}
+
+char *getName(const size_t plrNum) {
+    string input;
+    bool vldInpt;
+    cout << "Player " << plrNum << ", enter your name (alhpabetic characters only): ";
+    do {
+        getline(cin, input);
+        vldInpt = true;
+        for (size_t i{0}; i < input.length(); i++)
+            if (!(toupper(input[i]) >= 65 && toupper(input[i]) <= 90))
+                vldInpt = false;
+
+        if (!vldInpt)
+            cout << "Invalid name, enter new name: ";
+    } while (!vldInpt);
+
+    char *name = new char[input.length() + 1];
+    strcpy(name, input.c_str());
+
+    return name;
 }

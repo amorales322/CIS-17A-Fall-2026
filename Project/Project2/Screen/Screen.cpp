@@ -13,7 +13,7 @@ Screen *Screen::scrnIns = nullptr;
  * Main Draw Function
  */
 
-void Screen::drawBrd() {
+void Screen::drawBrd() const {
     static const char *celBrdr{
         "                        +-----------------------+-----------------------+-----------------------+-----------------------+-----------------------+-----------------------+-----------------------+-----------------------+\n"
     };
