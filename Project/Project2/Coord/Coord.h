@@ -56,8 +56,13 @@ public:
     /*
      * Utility Functions
      */
-
     bool isOOB() const { return this->row < 1 || this->row > 8 || this->col < 1 || this->col > 8; }
+
+    /*
+     * Path Calcuation Functions
+     */
+    Coord walkPth(char, char);
+
 
     /*
      * Operator Overloads
@@ -80,7 +85,7 @@ public:
     // Assignment Operator Overloads
     Coord &operator=(const Coord &) = default;
 
-    // Compariosn Operaetor Overloads
+    // Comparison Operaetor Overloads
     friend bool operator<=(const Coord &a, const Coord &b) { return a.row <= b.row && a.col <= b.col; }
     friend bool operator==(const Coord &a, const Coord &b) { return a.row == b.row && a.col == b.col; }
     friend bool operator==(const Coord *a, const Coord &b) { return *a == b; }

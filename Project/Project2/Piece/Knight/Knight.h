@@ -9,14 +9,16 @@
 #define KNIGHT_H
 
 #include "../Piece.h"
-#include "../../ASCII/ASCII.h"
 
 
 class Knight : public Piece {
+protected:
+    Array getMves(const Board *, bool, bool, PlyrClr) const final;
+
 public:
     Knight(const PlyrClr pceClr, const char row, const char col) : Piece{pceClr, PieceID::KNIGHT, row, col} {}
 
-    char *drawPce(size_t) final;
+    char *drawPce(size_t) const final;
 };
 
 

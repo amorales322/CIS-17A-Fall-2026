@@ -8,9 +8,9 @@
 #include "Board.h"
 
 #include "../Piece/Bishop/Bishop.h"
-#include "../Piece/Pawn/Pawn.h"
 #include "../Piece/King/King.h"
 #include "../Piece/Knight/Knight.h"
+#include "../Piece/Pawn/Pawn.h"
 #include "../Piece/Queen/Queen.h"
 #include "../Piece/Rook/Rook.h"
 
@@ -158,8 +158,7 @@ void Board::mvePce(const Coord &a, const Coord &b) {
         this->board[b.getRow()][b.getCol()] = nullptr;
     }
 
-    pceA->setFstM(false);
-    pceA->setLoc(b);
+    pceA->updLoc(b);
 
     this->board[b.getRow()][b.getCol()] = pceA;
     this->board[a.getRow()][a.getCol()] = nullptr;
@@ -180,253 +179,6 @@ void Board::chkDPos() {
     this->deadPos = true;
 }
 
-/*
- * Move Calculation Functions
- */
-
-/*
- * Generic move calculation functions that can be specialized by other functions
- */
-// Used to calculate moves that have a path
-Array Board::pthMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player, const PieceID pceType[2], const Coord offsets[], const size_t nOffset) {
-    Array data;
-    Piece *initPce{this->getPce(initPos)};
-    Coord fnlPos;
-    Piece *tgtPce;
-
-    for (size_t i{0}; i < nOffset; i++) {
-        fnlPos = walkPth(initPos, offsets[i].getRow(), offsets[i].getCol());
-        if (!tgtMode)
-            data.push_back(calcPth(initPos, fnlPos));
-
-        if (!fnlPos.isOOB()) {
-            tgtPce = this->getPce(fnlPos);
-            if (tgtMode) {
-                if (tgtChk(intrpse, initPce, tgtPce, player) && (tgtPce->pceType() == pceType[0] || tgtPce->pceType() == pceType[1]))
-                    data.push_back(fnlPos);
-            } else {
-                // Not in target mode: checking if the piece can move to the target location
-                if (vldPcMv(initPce, fnlPos))
-                    data.push_back(fnlPos);
-            }
-        }
-    }
-    return data;
-}
-
-// Used to calculate moves that have a specific set of moves
-Array Board::specMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player, const PieceID pceType, const Coord offsets[], const size_t nOffset) {
-    Array data;
-    Piece *initPce{this->getPce(initPos)};
-    Piece *tgtPce;
-    Coord fnlPos;
-
-    for (size_t i{0}; i < nOffset; i++) {
-        fnlPos = initPos + offsets[i];
-
-        if (!fnlPos.isOOB()) {
-            tgtPce = this->getPce(fnlPos);
-            if (tgtMode) {
-                if (tgtChk(intrpse, initPce, tgtPce, player) && tgtPce->pceType() == pceType)
-                    data.push_back(fnlPos);
-            } else {
-                // Not in target mode: checking if the piece can move to the final position
-                if (vldPcMv(initPce, fnlPos))
-                    data.push_back(fnlPos);
-            }
-        }
-    }
-    return data;
-}
-
-Array Board::kingMov(const bool tgtMode, const Coord &initPos, const PlyrClr player) {
-    // Order: Top-Left (clockwise)
-    static const Coord offsets[] = {Coord{-1, -1}, Coord{-1, 0}, Coord{-1, 1}, Coord{0, -1}, Coord{0, 1}, Coord{1, -1}, Coord{1, 0}, Coord{1, 1}};
-    static const size_t nOffset{sizeof(offsets) / sizeof(offsets[0])};
-
-    return this->specMov(tgtMode, false, initPos, player, PieceID::KING, offsets, nOffset);
-}
-
-Array Board::knitMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
-    // Order: Top-Left (clockwise)
-    static const Coord offsets[] = {Coord{-2, -1}, Coord{-2, 1}, Coord{-1, 2}, {1, 2}, Coord{2, 1}, Coord{2, -1}, Coord{1, -2}, Coord{-1, -2}};
-    static const size_t nOffset{sizeof(offsets) / sizeof(offsets[0])};
-
-    return this->specMov(tgtMode, intrpse, initPos, player, PieceID::KNIGHT, offsets, nOffset);
-}
-
-Array Board::lineMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
-    // Order: Up, Down, Left, Right
-    static const Coord offsets[] = {Coord{-1, 0}, Coord{1, 0}, Coord{0, -1}, Coord{0, 1}};
-    static const size_t nOffset{sizeof(offsets) / sizeof(offsets[0])};
-    static const PieceID toCheck[] = {PieceID::QUEEN, PieceID::ROOK};
-
-    return this->pthMov(tgtMode, intrpse, initPos, player, toCheck, offsets, nOffset);
-}
-
-Array Board::diagMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
-    // Order: Top-Left, Top-Right, Bottom-Left, Bottom-Right
-    static const Coord offsets[] = {Coord{-1, -1}, Coord{-1, 1}, Coord{1, -1}, Coord{1, 1}};
-    static const size_t nOffset{sizeof(offsets) / sizeof(offsets[0])};
-    static const PieceID toCheck[] = {PieceID::QUEEN, PieceID::BISHOP};
-
-    return this->pthMov(tgtMode, intrpse, initPos, player, toCheck, offsets, nOffset);
-}
-
-Array Board::pawnMov(const bool tgtMode, const bool intrpse, const Coord &initPos, const PlyrClr player) {
-    // {+-2, 0} offsets are calculated if the pawn has not moved yet
-    // Order: (White) 2 Space Forward, 1 Space Forward, Diagonal Left, Diagonal Right, (Black) Diagonal Right, Diagonal Left, 1 Space Forward, 2 Space Forward
-    static const Coord offsets[] = {Coord{-2, 0}, Coord{-1, 0}, Coord{-1, -1}, Coord{-1, 1}, Coord{1, -1}, Coord{1, 1}, Coord{1, 0}, Coord{2, 0}};
-    const Piece *const initPce{this->getPce(initPos)};
-
-    Array data;
-    Coord fnlPos;
-    Piece *tgtPce;
-    size_t start;
-    size_t end;
-    bool isWhte;
-
-    // tgtMode does not need to account for forward (one or two space) because pawns cannot capture forward and cannot move forward to a space if there is a piece occupying that space
-    // interpose mode does not need to account for diagonals because pawns cannot move diagonally if there is no space to capture
-    if (tgtMode) {
-        isWhte = player == PlyrClr::WHITE;
-        start = isWhte ? (intrpse ? 6 : 2) : (intrpse ? 0 : 4);
-        end = isWhte ? (intrpse ? 8 : 4) : (intrpse ? 2 : 6);
-
-        for (size_t i{start}; i < end; i++) {
-            fnlPos = initPos + offsets[i];
-
-            if (!fnlPos.isOOB()) {
-                tgtPce = this->getPce(fnlPos);
-                if (tgtChk(intrpse, initPce, tgtPce, player) && tgtPce->pceType() == PieceID::PAWN) {
-                    if (intrpse) {
-                        if (i == 0 || i == 8) {
-                            if (tgtPce->isFstMv())
-                                data.push_back(fnlPos);
-                        } else
-                            data.push_back(fnlPos);
-                    } else
-                        data.push_back(fnlPos);
-                }
-            }
-        }
-    } else {
-        isWhte = initPce->whosPce() == PlyrClr::WHITE;
-        // Not in target mode: checking if the piece can move to the final position
-        start = isWhte ? (initPce->isFstMv() ? 0 : 1) : 4;
-        end = isWhte ? 4 : (initPce->isFstMv() ? 8 : 7);
-        size_t diagSta = isWhte ? 2 : 4;
-        size_t strStrt = isWhte ? start : 6;
-        size_t strEnd = isWhte ? 2 : end;
-
-        for (size_t i{start}; i < end; i++) {
-            fnlPos = initPos + offsets[i];
-            if (vldPcMv(initPce, fnlPos)) {
-                tgtPce = this->getPce(fnlPos);
-                // If checking diagonals
-                if (i >= diagSta && i < diagSta + 2) {
-                    if (tgtPce != nullptr && tgtPce->whosPce() != initPce->whosPce())
-                        data.push_back(fnlPos);
-                } else if (i >= strStrt && i < strEnd) {
-                    // If checking straight line paths
-                    if (tgtPce == nullptr)
-                        data.push_back(fnlPos);
-                } else
-                // Normal Checks
-                    data.push_back(fnlPos);
-            }
-        }
-    }
-    return data;
-}
-
-Array Board::castle(const Coord &initPos) {
-    static const Coord offsets[] = {Coord{8, 1}, Coord{8, 3}, Coord{8, 8}, Coord{8, 7}, Coord{1, 1}, Coord{1, 3}, Coord{1, 8}, Coord{1, 7}};
-    Array data;
-    Piece *initPce{this->getPce(initPos)};
-    Piece *tgtPce;
-    size_t start;
-    size_t end;
-
-
-    if (initPce->pceType() == PieceID::KING && initPce->isFstMv()) {
-        start = initPce->whosPce() == PlyrClr::WHITE ? 0 : 4;
-        end = initPce->whosPce() == PlyrClr::WHITE ? 4 : 8;
-        for (size_t i{start}; i < end; i += 2) {
-            tgtPce = this->getPce(offsets[i]);
-            if (tgtPce->pceType() == PieceID::ROOK && tgtPce->isFstMv() && sfeSpce(offsets[i + 1], initPce->whosPce()) && unObPth(initPos, offsets[i]))
-                data.push_back(&offsets[i + 1]);
-        }
-    }
-    return data;
-}
-
-bool Board::pceIntr(const Coord &kingPos, const Coord &enmyPos, Array *const pceLoc, Array *const toWhere, const PlyrClr &player) {
-    //If the positions are the same
-    if (kingPos == enmyPos)
-        return false;
-
-    // Checks if a valid path exists between the two points
-    if (!unObPth(kingPos, enmyPos))
-        return false;
-
-    Array path{calcPth(kingPos, enmyPos)};
-    for (size_t i{0}; i < path.size(); i++) {
-        size_t initSze{pceLoc->size()};
-        pceLoc->push_back(lineMov(true, true, *path[i], player));
-        pceLoc->push_back(diagMov(true, true, *path[i], player));
-        pceLoc->push_back(pawnMov(true, true, *path[i], player));
-
-        // Interposing pieces were found
-        if (pceLoc->size() > initSze)
-            for (size_t j{0}; j < pceLoc->size() - initSze; j++)
-                toWhere->push_back(path[i]);
-    }
-
-    return !pceLoc->empty();
-}
-
-bool Board::sfeSpce(const Coord &tgtPos, const bool ipseMde, Array *const data, const PlyrClr &player) {
-    data->push_back(kingMov(true, tgtPos, player));
-    data->push_back(lineMov(true, ipseMde, tgtPos, player));
-    data->push_back(diagMov(true, ipseMde, tgtPos, player));
-    data->push_back(knitMov(true, ipseMde, tgtPos, player));
-    data->push_back(pawnMov(true, ipseMde, tgtPos, player));
-
-    return data->empty();
-}
-
-bool Board::sfeSpce(const Coord &tgtPos, const PlyrClr &player) {
-    Array posData;
-    return sfeSpce(tgtPos, false, &posData, player);
-}
-
-Array Board::sfeMves(const Coord &kingPos, Array *const whoChk) {
-    Array vldMves;
-    Piece *kingPce{this->getPce(kingPos)};
-
-    // Determines the locations of the pieces that are putting the king in check
-    sfeSpce(kingPos, false, whoChk, kingPce->whosPce());
-
-    // Determine which spaces the king can move to, not yet accounting for spaces where the king would still be in check
-    vldMves.push_back(kingMov(false, kingPos));
-
-    // Eliminate surrounding spaces the king cannot move to, accounting for ones where the king would still be in check
-    if (!vldMves.empty()) {
-        for (size_t i{vldMves.size() - 1}; i > 0; i--)
-            if (!sfeSpce(*vldMves[i], kingPce->whosPce()))
-                vldMves.remove(i);
-        if (!sfeSpce(*vldMves[0], kingPce->whosPce()))
-            vldMves.remove(0);
-    }
-    return vldMves;
-}
-
-Array Board::sfeMves(const Coord &kingPos) {
-    Array whoChk;
-    return sfeMves(kingPos, &whoChk);
-}
-
 void Board::chkStlm() {
     Coord curCord;
     Array vldMves;
@@ -437,27 +189,7 @@ void Board::chkStlm() {
             curCord = Coord{static_cast<char>(row), static_cast<char>(col)};
             curPce = this->getPce(curCord);
             if (curPce != nullptr && curPce->whosPce() == this->whoTurn) {
-                switch (curPce->pceType()) {
-                    case PieceID::KING:
-                        vldMves = sfeMves(curCord);
-                        break;
-                    case PieceID::QUEEN:
-                        vldMves.push_back(lineMov(false, false, curCord));
-                        vldMves.push_back(diagMov(false, false, curCord));
-                        break;
-                    case PieceID::ROOK:
-                        vldMves.push_back(lineMov(false, false, curCord));
-                        break;
-                    case PieceID::BISHOP:
-                        vldMves.push_back(diagMov(false, false, curCord));
-                        break;
-                    case PieceID::KNIGHT:
-                        vldMves.push_back(knitMov(false, false, curCord));
-                        break;
-                    case PieceID::PAWN:
-                        vldMves.push_back(pawnMov(false, false, curCord));
-                        break;
-                }
+                vldMves = curPce->clcMves(this, false, false);
                 if (!vldMves.empty()) {
                     this->stlemte = false;
                     return;
@@ -468,7 +200,8 @@ void Board::chkStlm() {
     this->stlemte = true;
 }
 
-Array Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBnds) {
+
+Array Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBnds) const {
     Array path;
 
     if (initPos != tgtPos) {
@@ -512,7 +245,7 @@ Array Board::calcPth(const Coord &initPos, const Coord &tgtPos, const bool incBn
     return path;
 }
 
-Coord Board::walkPth(const Coord &initPos, const char rowOfst, const char colOfst) {
+Coord Board::walkPth(const Coord &initPos, const char rowOfst, const char colOfst) const {
     Coord curPos{initPos};
 
     do {
@@ -523,7 +256,7 @@ Coord Board::walkPth(const Coord &initPos, const char rowOfst, const char colOfs
 }
 
 
-bool Board::unObPth(const Coord &initPos, const Coord &tgtPos) {
+bool Board::unObPth(const Coord &initPos, const Coord &tgtPos) const {
     if (initPos == tgtPos)
         return true;
 
@@ -542,27 +275,35 @@ bool Board::unObPth(const Coord &initPos, const Coord &tgtPos) {
     return false;
 }
 
-bool Board::vldPcMv(const Piece *const init, const Coord &curPos) {
-    Piece *tgt{this->getPce(curPos)};
-    return !curPos.isOOB() && (tgt == nullptr || tgt->whosPce() != init->whosPce());
-}
+void Board::pmtePce(const Coord &pos) {
+    Piece *toPmte{this->getPce(pos)};
+    PlyrClr clr{toPmte->whosPce()};
 
-bool Board::tgtChk(const bool intrpse, const Piece *const init, const Piece *const tgt, const PlyrClr &player) {
-    /*
-     * For interpose mode, three criteria must be met
-     * 1. The target space must not be empty
-     * 2. The piece at the target space must be the player's piece
-     * 3. The initial position must be empty
-     */
+    string usrChce;
+    cout << "Your pawn is able to promote! Which piece would you like to promote it with\n";
+    cout << "1. Queen\n";
+    cout << "2. Rook\n";
+    cout << "3. Knight\n";
+    cout << "4. Bishop\n";
 
-    /*
-     * For target mode, these criteria must be met
-     * 1. The target space must not be empty
-     * 2. The target space must be an enemy piece
-     */
-    if (intrpse)
-        return tgt != nullptr && init == nullptr && tgt->whosPce() == player;
-    return tgt != nullptr && tgt->whosPce() != player;
+    cout << "Enter Option: ";
+    cin >> usrChce;
+    while (usrChce != "Queen" && usrChce != "Rook" && usrChce != "Knight" && usrChce != "Bishop") {
+        cout << "Invalid choice, enter new choice: ";
+        cin >> usrChce;
+    }
+
+    delete this->board[pos.getRow()][pos.getCol()];
+    if (usrChce == "Queen")
+        this->board[pos.getRow()][pos.getCol()] = new Queen{clr, pos.getRow(), pos.getCol()};
+    else if (usrChce == "Rook")
+        this->board[pos.getRow()][pos.getCol()] = new Rook{clr, pos.getRow(), pos.getCol()};
+    else if (usrChce == "Knight")
+        this->board[pos.getRow()][pos.getCol()] = new Knight{clr, pos.getRow(), pos.getCol()};
+    else if (usrChce == "Bishop")
+        this->board[pos.getRow()][pos.getCol()] = new Bishop{clr, pos.getRow(), pos.getCol()};
+
+    this->board[pos.getRow()][pos.getCol()]->updLoc(pos);
 }
 
 Board::~Board() {

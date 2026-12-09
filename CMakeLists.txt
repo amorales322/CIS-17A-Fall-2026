@@ -13,7 +13,6 @@ add_executable(CIS_17A_Fall_2026 Project/Project2/main.cpp
         Project/Project2/FileUtil/FilUtil.cpp
         Project/Project2/Screen/Screen.cpp
         Project/Project2/ASCII/ASCII.cpp
-        Project/Project2/MoveCalculations/MoveCalculations.cpp
         Project/Project2/Piece/King/King.cpp
         Project/Project2/Piece/Queen/Queen.cpp
         Project/Project2/Piece/Bishop/Bishop.cpp

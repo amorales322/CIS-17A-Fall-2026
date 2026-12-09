@@ -9,14 +9,16 @@
 #define PAWN_H
 
 #include "../Piece.h"
-#include "../../ASCII/ASCII.h"
 
 
 class Pawn : public Piece {
+protected:
+    Array getMves(const Board *, bool, bool, PlyrClr) const final;
+
 public:
     Pawn(const PlyrClr pceClr, const char row, const char col) : Piece{pceClr, PieceID::PAWN, row, col} {}
 
-    char *drawPce(size_t) final;
+    char *drawPce(size_t) const final;
 };
 
 

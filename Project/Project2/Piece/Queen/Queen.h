@@ -9,14 +9,16 @@
 #define QUEEN_H
 
 #include "../Piece.h"
-#include "../../ASCII/ASCII.h"
 
 
 class Queen : public Piece {
+protected:
+    Array getMves(const Board *, bool, bool, PlyrClr) const final;
+
 public:
     Queen(const PlyrClr pceClr, const char row, const char col) : Piece{pceClr, PieceID::QUEEN, row, col} {}
 
-    char *drawPce(size_t) final;
+    char *drawPce(size_t) const final;
 };
 
 

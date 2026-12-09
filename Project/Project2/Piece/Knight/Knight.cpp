@@ -15,6 +15,10 @@ static char *drwKnit(const bool light, const size_t row, const PlyrClr &player) 
     return blnkRow(light);
 }
 
-char *Knight::drawPce(const size_t cellRow) {
-    return drwKnit(this->getLoc().cellClr(), cellRow, this->pceClr);
+char *Knight::drawPce(const size_t cellRow) const {
+    return drwKnit(this->loc.cellClr(), cellRow, this->pceClr);
+}
+
+Array Knight::getMves(const Board *const board, const bool tgtMode, const bool intrpse, const PlyrClr player) const {
+    return this->knitMov(board, tgtMode, intrpse, player);
 }

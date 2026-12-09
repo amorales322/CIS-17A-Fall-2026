@@ -14,13 +14,14 @@ using namespace std;
 
 #include "../Board/Board.h"
 #include "../ASCII/ASCII.h"
+#include "../Piece/Piece.h"
 
 class Screen {
 private:
     static Screen *scrnIns;
     Board *brdRef;
 
-    Screen(Board *board) : brdRef{board} {};
+    Screen(Board *board) : brdRef{board} {}
 
 public:
     // Make singleton class, delete constuctor and implicit copy assignment operator overload

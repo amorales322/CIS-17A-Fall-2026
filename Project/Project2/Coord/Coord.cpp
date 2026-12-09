@@ -20,6 +20,10 @@ Coord::Coord(const Coord &toCopy) = default;
 Coord::Coord(const Coord *const toCopy) : row{toCopy->row}, col{toCopy->col} {}
 
 /*
+ * Path Calculation Functions
+ */
+
+/*
  * Operator Overloads
  */
 fstream &operator<<(fstream &file, Coord &coord) {

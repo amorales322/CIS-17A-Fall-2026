@@ -134,7 +134,7 @@ int main(int argc, char **argv) {
                 whoTurn = board->whosTrn();
                 if (board->whoChk() == whoTurn) {
                     // Todo: Fix to account for piece interposing
-                    *vldMves = board->sfeMves(board->gtKngPs(board->whoChk()), whoChk);
+                    *vldMves = board->getPce(board->gtKngPs(board->whoChk()))->sfeMves(board, whoChk);
 
                     // If no safe spaces remain after this elimination process ends, the game ends
                     if (vldMves->empty())
@@ -150,7 +150,7 @@ int main(int argc, char **argv) {
                          * 2. If the king is in check by multiple pieces, then no piece cannot interpose between the multiple pieces and the king, and we just skip to the player input
                          */
                         if (whoChk->size() == 1) {
-                            board->pceIntr(board->gtKngPs(whoTurn), *(*whoChk)[0], canIPos, iPosePs, whoTurn);
+                            board->getPce(board->gtKngPs(whoTurn))->pceIntr(board, *(*whoChk)[0], canIPos, iPosePs);
                             if (!canIPos->empty())
                                 canMove->push_back(canIPos);
                         }
@@ -201,29 +201,7 @@ int main(int argc, char **argv) {
                                 cin >> tgtPce;
                             }
                             if (tgtPce != Coord{-1, -1} && tgtPce != Coord{-2, -2}) {
-                                switch (board->getPce(tgtPce)->pceType()) {
-                                    case PieceID::KING:
-                                        *vldMves = board->sfeMves(tgtPce);
-                                        break;
-                                    case PieceID::QUEEN:
-                                        *vldMves = board->lineMov(false, false, tgtPce);
-                                        vldMves->push_back(board->diagMov(false, false, tgtPce));
-                                        break;
-                                    case PieceID::ROOK:
-                                        *vldMves = board->lineMov(false, false, tgtPce);
-                                        break;
-                                    case PieceID::BISHOP:
-                                        *vldMves = board->diagMov(false, false, tgtPce);
-                                        break;
-                                    case PieceID::KNIGHT:
-                                        *vldMves = board->knitMov(false, false, tgtPce);
-                                        break;
-                                    case PieceID::PAWN:
-                                        *vldMves = board->pawnMov(false, false, tgtPce);
-                                        break;
-                                    default:
-                                        cout << "Error.\n";
-                                }
+                                *vldMves = board->getPce(tgtPce)->clcMves(board, false, false);
                                 if (vldMves->empty())
                                     cout << "This piece cannot move anywhere at the moment, enter a new piece you would like to move: ";
                             } else {
@@ -251,17 +229,17 @@ int main(int argc, char **argv) {
                         board->stKngPs(whoTurn, whereTo);
 
                     if (board->getPce(tgtPce)->pceType() == PieceID::PAWN && (whereTo.getRow() == 1 || whereTo.getRow() == 8))
-                        board->getPce(tgtPce)->pmtePce();
+                        board->pmtePce(tgtPce);
 
                     board->mvePce(tgtPce, whereTo);
 
                     if (whoTurn == PlyrClr::WHITE) {
-                        if (!board->sfeSpce(board->gtKngPs(PlyrClr::BLACK), PlyrClr::BLACK))
+                        if (!board->getPce(board->gtKngPs(PlyrClr::BLACK))->sfeSpce(board))
                             board->setChk(PlyrClr::BLACK);
                         else
                             board->setChk(PlyrClr::NONE);
                     } else {
-                        if (!board->sfeSpce(board->gtKngPs(PlyrClr::WHITE), PlyrClr::WHITE))
+                        if (!board->getPce(board->gtKngPs(PlyrClr::WHITE))->sfeSpce(board))
                             board->setChk(PlyrClr::WHITE);
                         else
                             board->setChk(PlyrClr::NONE);

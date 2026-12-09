@@ -15,6 +15,10 @@ static char *drwBshp(const bool light, const size_t row, const PlyrClr &player) 
     return blnkRow(light);
 }
 
-char *Bishop::drawPce(const size_t cellRow) {
-    return drwBshp(this->getLoc().cellClr(), cellRow, this->pceClr);
+Array Bishop::getMves(const Board *const board, const bool tgtMode, const bool intrpse, const PlyrClr player) const {
+    return this->diagMov(board, tgtMode, intrpse, player);
+}
+
+char *Bishop::drawPce(const size_t cellRow) const {
+    return drwBshp(this->loc.cellClr(), cellRow, this->pceClr);
 }
